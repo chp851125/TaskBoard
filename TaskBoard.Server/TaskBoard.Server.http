@@ -1,6 +1,37 @@
-@TaskBoard.Server_HostAddress = http://localhost:5062
+@TaskBoard.Server_HostAddress = https://localhost:7115
 
-GET {{TaskBoard.Server_HostAddress}}/weatherforecast/
-Accept: application/json
+### Dev：重新產生 Mock 資料（僅 Development）
+POST {{TaskBoard.Server_HostAddress}}/api/dev/reset
 
-###
+### Dev：列出所有 Mock 使用者（僅 Development）
+GET {{TaskBoard.Server_HostAddress}}/api/dev/users
+
+### Dev：直接取得指定使用者的 token（僅 Development）
+# @name switchUser
+POST {{TaskBoard.Server_HostAddress}}/api/dev/switch-user/4
+
+### 登入（Mock 密碼見 README）
+# @name login
+POST {{TaskBoard.Server_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "member1",
+  "password": "Taskboard123!"
+}
+
+### 目前登入者
+GET {{TaskBoard.Server_HostAddress}}/api/auth/me
+Authorization: Bearer {{login.response.body.$.token}}
+
+### 登入失敗（預期 401）
+POST {{TaskBoard.Server_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "member1",
+  "password": "wrong"
+}
+
+### 未帶 token（預期 401）
+GET {{TaskBoard.Server_HostAddress}}/api/auth/me
