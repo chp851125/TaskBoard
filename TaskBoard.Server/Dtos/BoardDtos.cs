@@ -1,0 +1,80 @@
+using System.ComponentModel.DataAnnotations;
+using TaskBoard.Server.Models;
+
+namespace TaskBoard.Server.Dtos;
+
+// ---- 回應 ----
+
+/// <summary>MyRole 為目前使用者在該看板的有效角色（Admin 一律視為 Owner）。</summary>
+public record BoardSummaryDto(int Id, string Name, string Description, DateTime CreatedAt, BoardRole MyRole, int MemberCount, int CardCount);
+
+public record ColumnDto(int Id, int BoardId, string Name, int Order, int? WipLimit, bool IsDoneColumn)
+{
+    public static ColumnDto From(BoardColumn c) => new(c.Id, c.BoardId, c.Name, c.Order, c.WipLimit, c.IsDoneColumn);
+}
+
+public record BoardMemberDto(int UserId, string Username, string DisplayName, BoardRole Role)
+{
+    public static BoardMemberDto From(BoardMember m, User u) => new(u.Id, u.Username, u.DisplayName, m.Role);
+}
+
+public record LabelDto(int Id, int BoardId, string Name, string Color)
+{
+    public static LabelDto From(Label l) => new(l.Id, l.BoardId, l.Name, l.Color);
+}
+
+public record BoardDetailDto(
+    int Id, string Name, string Description, DateTime CreatedAt, BoardRole MyRole,
+    IReadOnlyList<ColumnDto> Columns, IReadOnlyList<BoardMemberDto> Members, IReadOnlyList<LabelDto> Labels);
+
+// ---- 請求 ----
+
+public class BoardRequest
+{
+    [Required(ErrorMessage = "請輸入看板名稱。")]
+    public string Name { get; set; } = "";
+
+    public string? Description { get; set; }
+}
+
+public class AddMemberRequest
+{
+    [Required(ErrorMessage = "請指定使用者。")]
+    public int? UserId { get; set; }
+
+    [Required(ErrorMessage = "請指定看板角色。")]
+    public BoardRole? Role { get; set; }
+}
+
+public class UpdateMemberRoleRequest
+{
+    [Required(ErrorMessage = "請指定看板角色。")]
+    public BoardRole? Role { get; set; }
+}
+
+public class ColumnNameRequest
+{
+    [Required(ErrorMessage = "請輸入欄位名稱。")]
+    public string Name { get; set; } = "";
+}
+
+public class MoveColumnRequest
+{
+    [Required(ErrorMessage = "請指定目標順序。")]
+    public int? Order { get; set; }
+}
+
+/// <summary>WipLimit 為 null 表示不限。</summary>
+public class SetWipLimitRequest
+{
+    public int? WipLimit { get; set; }
+}
+
+public class LabelRequest
+{
+    [Required(ErrorMessage = "請輸入標籤名稱。")]
+    public string Name { get; set; } = "";
+
+    [Required(ErrorMessage = "請指定標籤顏色。")]
+    public string Color { get; set; } = "";
+}

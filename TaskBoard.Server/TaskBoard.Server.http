@@ -35,3 +35,161 @@ Content-Type: application/json
 
 ### 未帶 token（預期 401）
 GET {{TaskBoard.Server_HostAddress}}/api/auth/me
+
+###############################################################
+### 階段 3：看板 / 成員 / 欄位 / 標籤
+### 先重設資料：POST /api/dev/reset
+### Mock：board 1 → member1(4)=Owner、member2(5)=Editor、member3(6)=Viewer；admin1(1) 不是成員
+###############################################################
+
+### 取得各角色 token
+# @name owner
+POST {{TaskBoard.Server_HostAddress}}/api/dev/switch-user/4
+
+###
+# @name editor
+POST {{TaskBoard.Server_HostAddress}}/api/dev/switch-user/5
+
+###
+# @name viewer
+POST {{TaskBoard.Server_HostAddress}}/api/dev/switch-user/6
+
+###
+# @name admin
+POST {{TaskBoard.Server_HostAddress}}/api/dev/switch-user/1
+
+### B1：我的看板清單（Owner；Admin 會看到全部）
+GET {{TaskBoard.Server_HostAddress}}/api/boards
+Authorization: Bearer {{owner.response.body.$.token}}
+
+###
+GET {{TaskBoard.Server_HostAddress}}/api/boards
+Authorization: Bearer {{admin.response.body.$.token}}
+
+### 看板詳細（含欄位、成員、標籤）
+GET {{TaskBoard.Server_HostAddress}}/api/boards/1
+Authorization: Bearer {{viewer.response.body.$.token}}
+
+### 建立看板（建立者為 Owner，自動建立 待辦／進行中／完成）
+POST {{TaskBoard.Server_HostAddress}}/api/boards
+Authorization: Bearer {{editor.response.body.$.token}}
+Content-Type: application/json
+
+{ "name": "新專案", "description": "階段 3 測試" }
+
+### 修改看板（僅 Owner/Admin；Editor 預期 403）
+PUT {{TaskBoard.Server_HostAddress}}/api/boards/1
+Authorization: Bearer {{owner.response.body.$.token}}
+Content-Type: application/json
+
+{ "name": "Sprint 看板", "description": "已修改" }
+
+###
+PUT {{TaskBoard.Server_HostAddress}}/api/boards/1
+Authorization: Bearer {{editor.response.body.$.token}}
+Content-Type: application/json
+
+{ "name": "不該成功", "description": "" }
+
+### 刪除看板（僅 Owner/Admin，連同卡片等一併刪除）
+DELETE {{TaskBoard.Server_HostAddress}}/api/boards/3
+Authorization: Bearer {{admin.response.body.$.token}}
+
+### ---- 成員 ----
+### 新增成員（member1 已是成員 → 400；請改用 admin2(2) 或其他未加入者）
+POST {{TaskBoard.Server_HostAddress}}/api/boards/1/members
+Authorization: Bearer {{owner.response.body.$.token}}
+Content-Type: application/json
+
+{ "userId": 2, "role": "viewer" }
+
+### 變更角色
+PUT {{TaskBoard.Server_HostAddress}}/api/boards/1/members/5
+Authorization: Bearer {{owner.response.body.$.token}}
+Content-Type: application/json
+
+{ "role": "viewer" }
+
+### 降級最後一位 Owner（預期 400）
+PUT {{TaskBoard.Server_HostAddress}}/api/boards/1/members/4
+Authorization: Bearer {{owner.response.body.$.token}}
+Content-Type: application/json
+
+{ "role": "editor" }
+
+### 移除成員（其被指派的卡片會清空並寫活動紀錄）
+DELETE {{TaskBoard.Server_HostAddress}}/api/boards/1/members/5
+Authorization: Bearer {{owner.response.body.$.token}}
+
+### 移除最後一位 Owner（預期 400）
+DELETE {{TaskBoard.Server_HostAddress}}/api/boards/1/members/4
+Authorization: Bearer {{owner.response.body.$.token}}
+
+### ---- 欄位 ----
+### 新增欄位（排在最後）
+POST {{TaskBoard.Server_HostAddress}}/api/boards/1/columns
+Authorization: Bearer {{owner.response.body.$.token}}
+Content-Type: application/json
+
+{ "name": "待驗收" }
+
+### 改名
+PUT {{TaskBoard.Server_HostAddress}}/api/boards/1/columns/1
+Authorization: Bearer {{owner.response.body.$.token}}
+Content-Type: application/json
+
+{ "name": "Backlog" }
+
+### 調整順序（0 起算，回傳全部欄位）
+PUT {{TaskBoard.Server_HostAddress}}/api/boards/1/columns/3/order
+Authorization: Bearer {{owner.response.body.$.token}}
+Content-Type: application/json
+
+{ "order": 0 }
+
+### 設定 WIP 上限（null = 不限）
+PUT {{TaskBoard.Server_HostAddress}}/api/boards/1/columns/1/wip-limit
+Authorization: Bearer {{owner.response.body.$.token}}
+Content-Type: application/json
+
+{ "wipLimit": 5 }
+
+### 完成欄設定 WIP（預期 400）
+PUT {{TaskBoard.Server_HostAddress}}/api/boards/1/columns/4/wip-limit
+Authorization: Bearer {{owner.response.body.$.token}}
+Content-Type: application/json
+
+{ "wipLimit": 3 }
+
+### 刪除欄位（含卡片的欄位預期 400；完成欄預期 400）
+DELETE {{TaskBoard.Server_HostAddress}}/api/boards/1/columns/1
+Authorization: Bearer {{owner.response.body.$.token}}
+
+### ---- 標籤 ----
+GET {{TaskBoard.Server_HostAddress}}/api/boards/1/labels
+Authorization: Bearer {{viewer.response.body.$.token}}
+
+###
+POST {{TaskBoard.Server_HostAddress}}/api/boards/1/labels
+Authorization: Bearer {{owner.response.body.$.token}}
+Content-Type: application/json
+
+{ "name": "緊急", "color": "#ff8800" }
+
+### 同名（不分大小寫）預期 400
+POST {{TaskBoard.Server_HostAddress}}/api/boards/1/labels
+Authorization: Bearer {{owner.response.body.$.token}}
+Content-Type: application/json
+
+{ "name": "bug", "color": "#ff0000" }
+
+###
+PUT {{TaskBoard.Server_HostAddress}}/api/boards/1/labels/1
+Authorization: Bearer {{owner.response.body.$.token}}
+Content-Type: application/json
+
+{ "name": "Bug", "color": "#e5484d" }
+
+### 刪除標籤（同步從卡片移除）
+DELETE {{TaskBoard.Server_HostAddress}}/api/boards/1/labels/3
+Authorization: Bearer {{owner.response.body.$.token}}

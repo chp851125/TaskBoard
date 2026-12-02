@@ -36,5 +36,22 @@
   Admin 不加入看板成員（用來驗證 B1）；每個看板成員為 Owner / Editor / Viewer 各一位。
 - `JsonFileRepository<T>.OverwriteAppData` 只供 Dev reset 使用。
 
+## 看板 API（階段 3）
+- 權限一律走 `Services/IBoardAccess.Require(boardId, 最低角色)`：非成員且非 Admin→404（B1，看板不可見）；角色不足→403；Admin 視為 Owner。
+  之後卡片、留言等 Service 也用它，不要自行查 BoardMember。`BoardRole` 數值越小權限越高（Owner=0、Editor=1、Viewer=2）。
+- Service：`IBoardService`（看板）、`IBoardMemberService`（成員）、`IColumnService`（欄位）、`ILabelService`（標籤），皆 Scoped。
+  會影響「最後一位 Owner」「Order 連續」「名稱不重複」的寫入，用 Service 內的 `static readonly object Gate` 互斥。
+- 共用輸入驗證放 `Infrastructure/InputRules`（去除前後空白後檢查長度，違反丟 `BusinessRuleException`）。
+- 長度上限（Service 常數）：看板名稱 50、看板說明 500、欄位名稱 30、標籤名稱 20（B11）；標籤顏色 `#RRGGBB`（存小寫）。
+- Request DTO 中「缺漏會被預設值誤判」的欄位（列舉、Id、Order）一律宣告為可為 null 並加 `[Required]`，Controller 用 `.Value` 取值。
+- 路由（皆需登入）：
+  - `GET/POST /api/boards`、`GET/PUT/DELETE /api/boards/{boardId}`
+  - `POST /api/boards/{boardId}/members`、`PUT|DELETE .../members/{userId}`（PUT 改角色）
+  - `POST /api/boards/{boardId}/columns`、`PUT|DELETE .../columns/{columnId}`（PUT 改名）、`PUT .../{columnId}/order`、`PUT .../{columnId}/wip-limit`
+  - `GET|POST /api/boards/{boardId}/labels`、`PUT|DELETE .../labels/{labelId}`
+- 欄位規則：新欄位排在最後且 `IsDoneColumn=false`；完成欄不可刪、不可設 WipLimit（null 可）；WipLimit 須 ≥1 或 null；欄位內有任何卡片（含已封存）不可刪；刪除/移動後 Order 重新壓成連續（0 起算）。
+- 系統性改動卡片（移除成員清空指派、刪標籤）一律 `Version++` 與更新 `UpdatedAt`，讓 B10 能偵測衝突；清空指派先寫 `ActivityType.AssigneeChanged` 紀錄。
+- 刪除看板會連動刪除欄位、成員、標籤、卡片、留言、活動紀錄。
+
 ## 前端（taskboard.client/src）
 - 資料夾：api / auth / components / pages / hooks / types。
