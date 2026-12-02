@@ -3,6 +3,9 @@ namespace TaskBoard.Server.Exceptions;
 /// <summary>違反商業規則或輸入不合法 → 400。</summary>
 public class BusinessRuleException(string message) : Exception(message);
 
+/// <summary>未登入或帳號密碼錯誤 → 401。</summary>
+public class UnauthorizedException(string message = "請先登入。") : Exception(message);
+
 /// <summary>權限不足 → 403。</summary>
 public class ForbiddenException(string message = "您沒有權限執行此操作。") : Exception(message);
 
