@@ -42,6 +42,22 @@ public class JsonFileRepository<T> : IRepository<T> where T : class, IEntity
         return char.ToLowerInvariant(name[0]) + name[1..] + "s.json";
     }
 
+    /// <summary>以指定內容整檔覆蓋 App_Data（持有同一把鎖）。僅供 Dev reset 使用。</summary>
+    public static void OverwriteAppData(string contentRootPath, IEnumerable<T> items)
+    {
+        var path = Path.GetFullPath(Path.Combine(contentRootPath, "App_Data", FileNameFor()));
+        var sem = Locks.GetOrAdd(path, _ => new SemaphoreSlim(1, 1));
+        sem.Wait();
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            var tmp = path + ".tmp";
+            File.WriteAllText(tmp, JsonSerializer.Serialize(items.ToList(), JsonDefaults.Options));
+            File.Move(tmp, path, overwrite: true);
+        }
+        finally { sem.Release(); }
+    }
+
     public IReadOnlyList<T> GetAll() => WithLock(Load);
 
     public T? GetById(int id) => WithLock(() => Load().FirstOrDefault(e => e.Id == id));
