@@ -1,1 +1,50 @@
-[]
+[
+  {
+    "id": 1,
+    "username": "admin1",
+    "displayName": "\u7BA1\u7406\u54E11",
+    "passwordHash": "v1.100000.T7ddS6htOqo1p\u002BMqU\u002BNtww==.kDjHMnCAXLbXmce7S6mRCHHALuCKf3KE9Fg3pWfS3ms=",
+    "role": "admin",
+    "createdAt": "2026-10-03T02:37:34.5621933Z"
+  },
+  {
+    "id": 2,
+    "username": "admin2",
+    "displayName": "\u7BA1\u7406\u54E12",
+    "passwordHash": "v1.100000.fJlRnZFDW7PfDvJnLwZIJQ==.w9eLsT4/pX\u002Bs0JG\u002BNmIR750rRSR/FsHBlXXxlYx/f6w=",
+    "role": "admin",
+    "createdAt": "2026-10-03T02:37:34.5621933Z"
+  },
+  {
+    "id": 3,
+    "username": "admin3",
+    "displayName": "\u7BA1\u7406\u54E13",
+    "passwordHash": "v1.100000.HP5PuOVoEhRB0JgL/sK4Jw==.Ck61iofmf7QJL3AvSBdMO3Whuz/ssEY/7DzBXlJtIbY=",
+    "role": "admin",
+    "createdAt": "2026-10-03T02:37:34.5621933Z"
+  },
+  {
+    "id": 4,
+    "username": "member1",
+    "displayName": "\u6210\u54E11",
+    "passwordHash": "v1.100000.DYc9PhmnUUp9W49FPB5ikA==.DLH85NndHyoVoww0nNJnYJqNTK534P/PL1bAaOwYywY=",
+    "role": "member",
+    "createdAt": "2026-10-03T02:37:34.5621933Z"
+  },
+  {
+    "id": 5,
+    "username": "member2",
+    "displayName": "\u6210\u54E12",
+    "passwordHash": "v1.100000.YdvDGIBq9xnbaUrsig3MZw==.oGnowMdiBeJKc6GUkVuFkVuroyvqL\u002BMkRn/Xq4u\u002B/e8=",
+    "role": "member",
+    "createdAt": "2026-10-03T02:37:34.5621933Z"
+  },
+  {
+    "id": 6,
+    "username": "member3",
+    "displayName": "\u6210\u54E13",
+    "passwordHash": "v1.100000.SLpslQf4cPrd1a\u002BYttb6ZA==.dFMMg7xL7ngoff5uuFxm4W0BcKDR0fVAvBoo8UJtV8A=",
+    "role": "member",
+    "createdAt": "2026-10-03T02:37:34.5621933Z"
+  }
+]

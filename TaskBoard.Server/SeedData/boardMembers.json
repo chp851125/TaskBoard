@@ -1,1 +1,56 @@
-[]
+[
+  {
+    "id": 1,
+    "boardId": 1,
+    "userId": 4,
+    "role": "owner"
+  },
+  {
+    "id": 2,
+    "boardId": 1,
+    "userId": 5,
+    "role": "editor"
+  },
+  {
+    "id": 3,
+    "boardId": 1,
+    "userId": 6,
+    "role": "viewer"
+  },
+  {
+    "id": 4,
+    "boardId": 2,
+    "userId": 5,
+    "role": "owner"
+  },
+  {
+    "id": 5,
+    "boardId": 2,
+    "userId": 6,
+    "role": "editor"
+  },
+  {
+    "id": 6,
+    "boardId": 2,
+    "userId": 4,
+    "role": "viewer"
+  },
+  {
+    "id": 7,
+    "boardId": 3,
+    "userId": 6,
+    "role": "owner"
+  },
+  {
+    "id": 8,
+    "boardId": 3,
+    "userId": 4,
+    "role": "editor"
+  },
+  {
+    "id": 9,
+    "boardId": 3,
+    "userId": 5,
+    "role": "viewer"
+  }
+]

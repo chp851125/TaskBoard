@@ -1,1 +1,98 @@
-[]
+[
+  {
+    "id": 1,
+    "boardId": 1,
+    "name": "\u5F85\u8FA6",
+    "order": 0,
+    "wipLimit": null,
+    "isDoneColumn": false
+  },
+  {
+    "id": 2,
+    "boardId": 1,
+    "name": "\u9032\u884C\u4E2D",
+    "order": 1,
+    "wipLimit": 3,
+    "isDoneColumn": false
+  },
+  {
+    "id": 3,
+    "boardId": 1,
+    "name": "\u5BE9\u67E5\u4E2D",
+    "order": 2,
+    "wipLimit": 4,
+    "isDoneColumn": false
+  },
+  {
+    "id": 4,
+    "boardId": 1,
+    "name": "\u5B8C\u6210",
+    "order": 3,
+    "wipLimit": null,
+    "isDoneColumn": true
+  },
+  {
+    "id": 5,
+    "boardId": 2,
+    "name": "\u5F85\u8FA6",
+    "order": 0,
+    "wipLimit": null,
+    "isDoneColumn": false
+  },
+  {
+    "id": 6,
+    "boardId": 2,
+    "name": "\u9032\u884C\u4E2D",
+    "order": 1,
+    "wipLimit": 3,
+    "isDoneColumn": false
+  },
+  {
+    "id": 7,
+    "boardId": 2,
+    "name": "\u5BE9\u67E5\u4E2D",
+    "order": 2,
+    "wipLimit": 4,
+    "isDoneColumn": false
+  },
+  {
+    "id": 8,
+    "boardId": 2,
+    "name": "\u5B8C\u6210",
+    "order": 3,
+    "wipLimit": null,
+    "isDoneColumn": true
+  },
+  {
+    "id": 9,
+    "boardId": 3,
+    "name": "\u5F85\u8FA6",
+    "order": 0,
+    "wipLimit": null,
+    "isDoneColumn": false
+  },
+  {
+    "id": 10,
+    "boardId": 3,
+    "name": "\u9032\u884C\u4E2D",
+    "order": 1,
+    "wipLimit": 3,
+    "isDoneColumn": false
+  },
+  {
+    "id": 11,
+    "boardId": 3,
+    "name": "\u5BE9\u67E5\u4E2D",
+    "order": 2,
+    "wipLimit": 4,
+    "isDoneColumn": false
+  },
+  {
+    "id": 12,
+    "boardId": 3,
+    "name": "\u5B8C\u6210",
+    "order": 3,
+    "wipLimit": null,
+    "isDoneColumn": true
+  }
+]

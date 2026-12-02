@@ -18,6 +18,7 @@ public class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<Exception
             var (status, title) = ex switch
             {
                 BusinessRuleException => (StatusCodes.Status400BadRequest, "違反規則"),
+                UnauthorizedException => (StatusCodes.Status401Unauthorized, "未登入"),
                 ForbiddenException => (StatusCodes.Status403Forbidden, "權限不足"),
                 NotFoundException => (StatusCodes.Status404NotFound, "找不到資料"),
                 ConcurrencyException => (StatusCodes.Status409Conflict, "版本衝突"),
