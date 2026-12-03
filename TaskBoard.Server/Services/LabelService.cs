@@ -63,6 +63,7 @@ public partial class LabelService(
     {
         access.Require(boardId, BoardRole.Owner);
         lock (Gate)
+        lock (CardWriteGate.Sync)
         {
             FindLabel(boardId, labelId);
             foreach (var card in cards.Find(c => c.BoardId == boardId && c.LabelIds.Contains(labelId)))

@@ -86,6 +86,7 @@ public class ColumnService(
     {
         access.Require(boardId, BoardRole.Owner);
         lock (Gate)
+        lock (CardWriteGate.Sync) // 避免檢查「欄位無卡片」後又有卡片移入
         {
             var column = FindColumn(boardId, columnId);
             if (column.IsDoneColumn)
