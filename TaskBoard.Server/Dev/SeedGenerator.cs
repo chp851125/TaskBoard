@@ -183,6 +183,19 @@ public static class SeedGenerator
             }
         }
 
+        // 一般修改紀錄放在所有看板之後產生，讓既有紀錄的 Id 不變。
+        foreach (var board in set.Boards)
+        {
+            var card = set.Cards.First(c => c.BoardId == board.Id);
+            var editorId = set.BoardMembers.First(m => m.BoardId == board.Id && m.Role == BoardRole.Editor).UserId;
+            set.ActivityLogs.Add(new ActivityLog
+            {
+                Id = ++logId, BoardId = board.Id, CardId = card.Id, ActorId = editorId,
+                Type = ActivityType.CardUpdated, Description = $"更新卡片「{card.Title}」的描述",
+                CreatedAt = now.AddDays(-1)
+            });
+        }
+
         return set;
     }
 }

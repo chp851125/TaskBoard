@@ -100,6 +100,12 @@ public class BoardService(
     {
         access.Require(boardId, BoardRole.Owner);
 
+        // 避免刪除途中有卡片寫入，留下孤兒資料。
+        lock (CardWriteGate.Sync) DeleteBoardData(boardId);
+    }
+
+    private void DeleteBoardData(int boardId)
+    {
         var boardCards = cards.Find(c => c.BoardId == boardId);
         var cardIds = boardCards.Select(c => c.Id).ToHashSet();
         foreach (var comment in comments.Find(c => cardIds.Contains(c.CardId))) comments.Delete(comment.Id);

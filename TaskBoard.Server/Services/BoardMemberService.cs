@@ -59,6 +59,7 @@ public class BoardMemberService(
         access.Require(boardId, BoardRole.Owner);
 
         lock (Gate)
+        lock (CardWriteGate.Sync)
         {
             var member = FindMember(boardId, userId);
             if (member.Role == BoardRole.Owner && IsLastOwner(boardId))

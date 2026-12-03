@@ -727,5 +727,32 @@
     "type": "commentAdded",
     "description": "\u5728\u5361\u7247\u300C\u898F\u5283\u4E0B\u5B63\u8DEF\u7DDA\u5716\u300D\u65B0\u589E\u7559\u8A00",
     "createdAt": "2026-11-30T22:37:34.5621933Z"
+  },
+  {
+    "id": 82,
+    "boardId": 1,
+    "cardId": 1,
+    "actorId": 5,
+    "type": "cardUpdated",
+    "description": "\u66F4\u65B0\u5361\u7247\u300C\u6574\u7406\u820A\u6587\u4EF6\u300D\u7684\u63CF\u8FF0",
+    "createdAt": "2026-12-01T02:37:34.5621933Z"
+  },
+  {
+    "id": 83,
+    "boardId": 2,
+    "cardId": 15,
+    "actorId": 6,
+    "type": "cardUpdated",
+    "description": "\u66F4\u65B0\u5361\u7247\u300C\u6574\u7406\u820A\u6587\u4EF6\u300D\u7684\u63CF\u8FF0",
+    "createdAt": "2026-12-01T02:37:34.5621933Z"
+  },
+  {
+    "id": 84,
+    "boardId": 3,
+    "cardId": 29,
+    "actorId": 4,
+    "type": "cardUpdated",
+    "description": "\u66F4\u65B0\u5361\u7247\u300C\u6574\u7406\u820A\u6587\u4EF6\u300D\u7684\u63CF\u8FF0",
+    "createdAt": "2026-12-01T02:37:34.5621933Z"
   }
 ]

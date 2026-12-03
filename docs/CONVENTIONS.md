@@ -53,5 +53,17 @@
 - 系統性改動卡片（移除成員清空指派、刪標籤）一律 `Version++` 與更新 `UpdatedAt`，讓 B10 能偵測衝突；清空指派先寫 `ActivityType.AssigneeChanged` 紀錄。
 - 刪除看板會連動刪除欄位、成員、標籤、卡片、留言、活動紀錄。
 
+## 卡片 API（階段 4）
+- Service：`ICardService`；DTO 在 `Dtos/CardDtos.cs`（`CardDto`、`CreateCardRequest`、`UpdateCardRequest`、`MoveCardRequest`）；長度上限：標題 100、描述 2000。
+- 路由（皆需登入；讀取 Viewer 以上，寫入 Editor 以上）：
+  - `GET /api/boards/{boardId}/cards`（未封存）、`GET .../cards/archived`、`GET .../cards/{cardId}`
+  - `POST .../cards`、`PUT .../cards/{cardId}`（整筆取代）、`PUT .../{cardId}/move`、`POST .../{cardId}/archive`、`POST .../{cardId}/restore`
+- 版本（B10）：修改與移動必帶 `version`，成功即 `Version+1`（即使內容沒變）；版本比對先於封存與其他檢查，不符回 409，`latest` 為 `CardDto`。封存 / 還原不需帶版本，但同樣 `Version+1`。
+- 順序：`Order` 同欄（含已封存卡片）從 0 連續。移動請求的 `targetIndex` 是目標欄「未封存卡片」中的位置。封存 / 還原不改順序。其他卡片因重新編號而改 `Order` 時，不動其 `Version` 與 `UpdatedAt`。
+- `IsOverdue`（B6）以 UTC 日期判斷，只在 `CardDto` 計算，不存檔。直接建立在完成欄的卡片也設定 `CompletedAt`。
+- 任何「讀卡片 → 判斷 → 寫回」的流程都要鎖 `Services/CardWriteGate.Sync`；若 Service 另有自己的 `Gate`，先鎖 `Gate` 再鎖它。
+- 活動紀錄：`Description` 格式為「{操作者顯示名稱} {動作}」，名稱類文字用『』包住。一般內容修改（標題、描述、優先級、標籤）寫 `ActivityType.CardUpdated`；指派與到期日變更各自另寫一筆；沒有實際變更（含原地移動）不寫。
+- 列舉型輸入需用 `Enum.IsDefined` 檢查（JSON 轉換器接受數字）。
+
 ## 前端（taskboard.client/src）
 - 資料夾：api / auth / components / pages / hooks / types。
