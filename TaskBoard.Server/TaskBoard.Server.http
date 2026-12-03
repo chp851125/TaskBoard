@@ -193,3 +193,106 @@ Content-Type: application/json
 ### 刪除標籤（同步從卡片移除）
 DELETE {{TaskBoard.Server_HostAddress}}/api/boards/1/labels/3
 Authorization: Bearer {{owner.response.body.$.token}}
+
+
+###############################################################
+### 階段 4：卡片
+### 先重設資料：POST /api/dev/reset（沿用上方 owner / editor / viewer / admin token）
+### Mock board 1：欄位 1=待辦、2=進行中（WIP 3，已滿）、3=審查中（WIP 4）、4=完成
+### 卡片 1=待辦（逾期）、5=待辦（已封存）、6=進行中、9=進行中（已封存）、12=完成
+### 修改與移動的 version 要等於卡片目前版本（reset 後為 1，每次成功寫入 +1）
+###############################################################
+
+### 看板卡片清單（未封存，含 isOverdue；Viewer 可讀）
+GET {{TaskBoard.Server_HostAddress}}/api/boards/1/cards
+Authorization: Bearer {{viewer.response.body.$.token}}
+
+### 已封存卡片清單
+GET {{TaskBoard.Server_HostAddress}}/api/boards/1/cards/archived
+Authorization: Bearer {{viewer.response.body.$.token}}
+
+### 單張卡片
+GET {{TaskBoard.Server_HostAddress}}/api/boards/1/cards/1
+Authorization: Bearer {{viewer.response.body.$.token}}
+
+### 新增卡片（排在欄位最後；priority 省略為 medium）
+POST {{TaskBoard.Server_HostAddress}}/api/boards/1/cards
+Authorization: Bearer {{editor.response.body.$.token}}
+Content-Type: application/json
+
+{ "columnId": 1, "title": "新卡片", "description": "階段 4 測試", "priority": "high", "dueDate": "2030-01-31", "assigneeId": 5, "labelIds": [1, 2] }
+
+### Viewer 新增（預期 403）
+POST {{TaskBoard.Server_HostAddress}}/api/boards/1/cards
+Authorization: Bearer {{viewer.response.body.$.token}}
+Content-Type: application/json
+
+{ "columnId": 1, "title": "不該成功" }
+
+### 新增到 WIP 已滿的欄位（預期 400）
+POST {{TaskBoard.Server_HostAddress}}/api/boards/1/cards
+Authorization: Bearer {{editor.response.body.$.token}}
+Content-Type: application/json
+
+{ "columnId": 2, "title": "不該成功" }
+
+### 修改（整筆取代；dueDate / assigneeId 為 null 代表清除）
+PUT {{TaskBoard.Server_HostAddress}}/api/boards/1/cards/1
+Authorization: Bearer {{editor.response.body.$.token}}
+Content-Type: application/json
+
+{ "version": 1, "title": "整理舊文件（更新）", "description": "已修改", "priority": "urgent", "dueDate": null, "assigneeId": 4, "labelIds": [3] }
+
+### 版本過舊（上一個請求成功後再送，預期 409，latest 為最新卡片）
+PUT {{TaskBoard.Server_HostAddress}}/api/boards/1/cards/1
+Authorization: Bearer {{editor.response.body.$.token}}
+Content-Type: application/json
+
+{ "version": 1, "title": "衝突", "priority": "low" }
+
+### 移到完成欄（設定 completedAt）。targetIndex 為目標欄未封存卡片中的位置（0 起算）
+PUT {{TaskBoard.Server_HostAddress}}/api/boards/1/cards/2/move
+Authorization: Bearer {{editor.response.body.$.token}}
+Content-Type: application/json
+
+{ "version": 1, "targetColumnId": 4, "targetIndex": 0 }
+
+### 移出完成欄（清除 completedAt）
+PUT {{TaskBoard.Server_HostAddress}}/api/boards/1/cards/2/move
+Authorization: Bearer {{editor.response.body.$.token}}
+Content-Type: application/json
+
+{ "version": 2, "targetColumnId": 1, "targetIndex": 1 }
+
+### 移入 WIP 已滿欄位（預期 400）
+PUT {{TaskBoard.Server_HostAddress}}/api/boards/1/cards/3/move
+Authorization: Bearer {{editor.response.body.$.token}}
+Content-Type: application/json
+
+{ "version": 1, "targetColumnId": 2, "targetIndex": 0 }
+
+### 同欄改順序（WIP 已滿仍可）
+PUT {{TaskBoard.Server_HostAddress}}/api/boards/1/cards/6/move
+Authorization: Bearer {{editor.response.body.$.token}}
+Content-Type: application/json
+
+{ "version": 1, "targetColumnId": 2, "targetIndex": 2 }
+
+### 封存
+POST {{TaskBoard.Server_HostAddress}}/api/boards/1/cards/4/archive
+Authorization: Bearer {{editor.response.body.$.token}}
+
+### 編輯已封存卡片（預期 400）
+PUT {{TaskBoard.Server_HostAddress}}/api/boards/1/cards/4
+Authorization: Bearer {{editor.response.body.$.token}}
+Content-Type: application/json
+
+{ "version": 2, "title": "不該成功", "priority": "low" }
+
+### 還原
+POST {{TaskBoard.Server_HostAddress}}/api/boards/1/cards/4/restore
+Authorization: Bearer {{editor.response.body.$.token}}
+
+### 還原到 WIP 已滿欄位（預期 400）
+POST {{TaskBoard.Server_HostAddress}}/api/boards/1/cards/9/restore
+Authorization: Bearer {{editor.response.body.$.token}}
