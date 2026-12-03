@@ -14,5 +14,6 @@ public enum ActivityType
     DueDateChanged,
     CardArchived,
     CardRestored,
-    CommentAdded
+    CommentAdded,
+    CardUpdated
 }
