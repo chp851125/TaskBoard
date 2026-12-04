@@ -7,8 +7,28 @@ export function useSelectedCard() {
   const value = params.get('card');
   const cardId = value && /^[1-9]\d{0,8}$/.test(value) ? Number(value) : null;
 
-  const open = useCallback((id: number) => setParams({ card: String(id) }), [setParams]);
-  const close = useCallback(() => setParams({}, { replace: true }), [setParams]);
+  // 只動 card，其他查詢參數（篩選等）保留。
+  const open = useCallback(
+    (id: number) =>
+      setParams((previous) => {
+        const next = new URLSearchParams(previous);
+        next.set('card', String(id));
+        return next;
+      }),
+    [setParams],
+  );
+  const close = useCallback(
+    () =>
+      setParams(
+        (previous) => {
+          const next = new URLSearchParams(previous);
+          next.delete('card');
+          return next;
+        },
+        { replace: true },
+      ),
+    [setParams],
+  );
 
   return { cardId, open, close };
 }

@@ -10,6 +10,7 @@ import type { BoardDetailDto, CardDto } from '../../types';
 import { ErrorAlert } from '../ErrorAlert';
 import { FormDialog } from '../FormDialog';
 import { LoadingState } from '../LoadingState';
+import { CardActivities } from './CardActivities';
 import { CardComments } from './CardComments';
 import { CardEditor, type EditorStatus } from './CardEditor';
 
@@ -54,8 +55,20 @@ export function CardDrawer({ board, cardId, onChanged, onClose }: Props) {
         },
       }}
     >
-      <Box sx={{ p: 2 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
+      <Box sx={{ px: 2, pb: 2 }}>
+        {/* 標題列固定在頂端：全螢幕時捲到哪裡都能關閉。 */}
+        <Box
+          sx={{
+            position: 'sticky',
+            top: 0,
+            zIndex: 'appBar',
+            bgcolor: 'background.paper',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1,
+            py: 2,
+          }}
+        >
           <Typography id="card-drawer-title" variant="h6" component="h2" sx={{ flexGrow: 1 }}>
             卡片詳細
           </Typography>
@@ -108,6 +121,7 @@ function CardContent({
 }: ContentProps) {
   // 編輯區回報的最新卡片，讓留言區跟著封存狀態切換。
   const [card, setCard] = useState(initialCard);
+  const [addedComments, setAddedComments] = useState(0);
 
   return (
     <>
@@ -119,7 +133,18 @@ function CardContent({
         onStatusChange={onStatusChange}
       />
       <Divider sx={{ my: 3 }} />
-      <CardComments card={card} role={board.myRole} onDraftChange={onCommentDraftChange} />
+      <CardComments
+        card={card}
+        role={board.myRole}
+        onDraftChange={onCommentDraftChange}
+        onAdded={() => setAddedComments((count) => count + 1)}
+      />
+      <Divider sx={{ my: 3 }} />
+      <CardActivities
+        boardId={card.boardId}
+        cardId={card.id}
+        revision={`${card.version}:${addedComments}`}
+      />
     </>
   );
 }

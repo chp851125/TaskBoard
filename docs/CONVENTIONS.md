@@ -128,3 +128,14 @@
 - 拖曳中不可改變看板的版面尺寸（含上方訊息）；提示用 `outline`、底色。清單內卡片間距用 margin，不用 flex `gap`。
 - 鍵盤：可拖曳的卡片以空白鍵拿起 / 放下、Enter 開啟；操作說明與朗讀訊息用繁體中文。
 - 卡片有 `completedAt` 時在看板卡片上顯示「完成於」。
+
+### 篩選、活動紀錄、RWD 與錯誤頁（階段 10）
+- 看板篩選條件記在查詢參數，名稱與卡片清單 API 相同（`assigneeId`、`labelId`、`priority`、`isOverdue=true`、`keyword`）；不合法的值視為未篩選。讀寫一律經 `hooks/useCardFilter`；改查詢參數時保留其他參數（`?card=` 亦同）。
+- 篩選由後端執行：`hooks/useFilteredCardIds` 取得符合的卡片 Id。看板仍持有全部卡片，欄位的張數與 WIP 以全部卡片計算。
+- 篩選中拖曳：`useBoardDnd` 把畫面位置換成整欄位置，放在目前該位置的可見卡片之前，後面沒有可見卡片時放到欄尾。
+- 篩選列為 `components/BoardFilterBar`；關鍵字停止輸入 300ms 後套用，輸入法組字中不套用。
+- 活動紀錄：看板活動頁 `/boards/:boardId/activities`（`BoardActivitiesPage`，頁碼 `?page=`）；卡片面板用 `components/card/CardActivities`；清單共用 `components/ActivityList`（描述未以操作者名稱開頭時由前端補上）。API 檔 `activitiesApi`。
+- `useResource(load, revision?)`：`revision` 改變時背景重抓；另回傳 `errorStatus`。
+- 錯誤頁：頁面主要資料的錯誤用 `pages/PageError`（404→`NotFoundPage`、403→`ForbiddenPage`，其他→`ErrorAlert`）；整頁錯誤外殼為 `components/ErrorPage`。
+- 清單沒有資料時一律顯示文字：整區用 `EmptyState`，欄位或面板內用次要文字。
+- RWD 以 MUI 斷點 `sm` 區分手機：導覽與帳號收進選單、篩選列收合、欄位橫向捲動、卡片面板全螢幕且標題列固定、`DevToolbar` 不固定在底部。

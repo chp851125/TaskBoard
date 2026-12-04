@@ -18,6 +18,7 @@ import { useBoardId } from '../hooks/useBoardId';
 import { useResource } from '../hooks/useResource';
 import { useSelectedCard } from '../hooks/useSelectedCard';
 import { NotFoundPage } from './NotFoundPage';
+import { PageError } from './PageError';
 
 export function ArchivedCardsPage() {
   const boardId = useBoardId();
@@ -35,7 +36,8 @@ function ArchivedView({ boardId }: { boardId: number }) {
     },
     [boardId],
   );
-  const { data, error, loading, reload } = useResource(load);
+  const resource = useResource(load);
+  const { data, loading, reload } = resource;
   const selected = useSelectedCard();
   const { busy, error: restoreError, run, clearError } = useAction();
   const [restoringId, setRestoringId] = useState<number | null>(null);
@@ -52,7 +54,7 @@ function ArchivedView({ boardId }: { boardId: number }) {
       <Button component={Link} to={`/boards/${boardId}`} size="small" sx={{ mb: 1 }}>
         ← 回看板
       </Button>
-      <ErrorAlert message={error} onRetry={() => void reload()} />
+      <PageError resource={resource} />
       {loading && <LoadingState />}
       {data && (
         <>

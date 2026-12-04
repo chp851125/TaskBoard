@@ -61,7 +61,7 @@ export function DevToolbar({ onReset }: { onReset: () => void }) {
       aria-label="開發工具列"
       square
       elevation={8}
-      sx={{ position: 'sticky', bottom: 0, mt: 'auto', p: 1.5, display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap' }}
+      sx={{ position: { xs: 'static', sm: 'sticky' }, bottom: 0, mt: 'auto', p: 1.5, display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap' }}
     >
       <Chip color="warning" size="small" label="DEV" />
       <TextField
