@@ -108,4 +108,14 @@
 - 共用元件：`LoadingState`、`ErrorAlert`（可附重試 / 關閉）、`EmptyState`、`FormDialog`（表單對話框外殼，需要時才掛載）、`ConfirmDialog`（不可復原操作的確認）、`BoardFields`、`LabelChip`、`CardItem`、`BoardColumnView`。
 - 看板管理頁的分頁元件放 `components/manage/`，檔名 `XxxPanel.tsx`，props 用 `ManagePanelProps`（`board`、`onChanged`）。
 - 角色與優先級的中文名稱、顏色及輸入長度上限放 `components/boardConstants.ts`（長度需與後端 Service 常數一致）。
-- API 檔案：`boardsApi`、`membersApi`、`columnsApi`、`labelsApi`、`cardsApi`。
+- API 檔案：`boardsApi`、`membersApi`、`columnsApi`、`labelsApi`、`cardsApi`、`commentsApi`。
+
+### 卡片畫面（階段 8）
+- 卡片相關元件放 `components/card/`：`CardDrawer`（側邊抽屜外殼，以 `key={cardId}` 掛載）、`CardEditor`（編輯、衝突、封存 / 還原）、`CardFields`（新增與編輯共用欄位）、`CreateCardDialog`、`ConflictPanel`、`CardComments`；表單型別與純函式放 `cardDraft.ts`。
+- 開啟中的卡片記在查詢參數 `?card=`，用 `hooks/useSelectedCard()`。已封存清單頁為 `/boards/:boardId/archived`（`ArchivedCardsPage`）。
+- 權限判斷加在 `auth/boardPermissions.ts`：`canEditCards`（Owner / Editor）、`canDeleteComment`（B8）；已封存另由元件依 `card.isArchived` 排除（B7）。
+- 樂觀鎖（B10）：編輯表單保留所依據的 `CardDto`，送出帶其 `version`。收到 409 時顯示 `ConflictPanel`；「重新套用我的修改」以 `rebaseDraft` 只把自己改過的欄位套到最新版本再送出，「放棄」改用最新版本。卡片已封存時只能放棄。
+- WIP 等商業規則不在前端預先擋（欄位已滿仍可按「新增」），直接顯示後端訊息。
+- 驗證：前端先擋必填與長度；後端 `fieldErrors` 顯示在對應欄位（`toCardFieldErrors`），其他訊息用 `ErrorAlert`。
+- `useAction` 另回傳 `fieldErrors`；進行中再次呼叫 `run` 會忽略並回 `false`。送出鈕用 MUI `Button` 的 `loading`（`FormDialog` 已內建）。
+- 日期顯示用 `components/formatDate.ts`（`formatDate`、`formatDateTime`）。卡片與留言長度上限同樣放 `boardConstants.ts`。
