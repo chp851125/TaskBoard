@@ -64,7 +64,8 @@
 - `IsOverdue`（B6）以 UTC 日期判斷，只在 `CardDto` 計算，不存檔。直接建立在完成欄的卡片也設定 `CompletedAt`。
 - 任何「讀卡片 → 判斷 → 寫回」的流程都要鎖 `Services/CardWriteGate.Sync`；若 Service 另有自己的 `Gate`，先鎖 `Gate` 再鎖它。
 - 活動紀錄：`Description` 格式為「{操作者顯示名稱} {動作}」，名稱類文字用『』包住。一般內容修改（標題、描述、優先級、標籤）寫 `ActivityType.CardUpdated`；指派與到期日變更各自另寫一筆；沒有實際變更（含原地移動）不寫。
-- 列舉型輸入需用 `Enum.IsDefined` 檢查（JSON 轉換器接受數字）。
+- 列舉型輸入需在 Service 用 `Enum.IsDefined` 檢查（JSON 轉換器接受數字），例如 `CardPriority`、`BoardRole`。
+- 根目錄 `README.md` 是啟動方式、Mock 帳號、重置資料與規則摘要的唯一說明處；這些行為有變動時要同步更新。文件不提及其他看板軟體名稱。
 
 ## 留言、活動紀錄與篩選（階段 5）
 - Service：`ICommentService`（留言）、`IActivityService`（活動紀錄寫入與查詢），皆 Scoped。DTO 在 `Dtos/CommentDtos.cs`、`Dtos/ActivityDtos.cs`；分頁回應共用 `Dtos/PagedResult<T>`（`items`、`page`、`pageSize`、`totalCount`、`totalPages`）。
