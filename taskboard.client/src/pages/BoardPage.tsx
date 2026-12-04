@@ -1,3 +1,4 @@
+import { DragDropContext } from '@hello-pangea/dnd';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
@@ -14,11 +15,15 @@ import { CreateCardDialog } from '../components/card/CreateCardDialog';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorAlert } from '../components/ErrorAlert';
 import { LoadingState } from '../components/LoadingState';
+import { useBoardDnd } from '../hooks/useBoardDnd';
 import { useBoardId } from '../hooks/useBoardId';
 import { useResource } from '../hooks/useResource';
 import { useSelectedCard } from '../hooks/useSelectedCard';
-import type { ColumnDto } from '../types';
+import type { CardDto, ColumnDto } from '../types';
 import { NotFoundPage } from './NotFoundPage';
+
+const NO_CARDS: CardDto[] = [];
+const DRAG_INSTRUCTIONS = '按空白鍵拿起卡片，用方向鍵移動，再按空白鍵放下，按 Esc 取消。按 Enter 開啟卡片。';
 
 export function BoardPage() {
   const boardId = useBoardId();
@@ -34,6 +39,7 @@ function BoardView({ boardId }: { boardId: number }) {
     [boardId],
   );
   const { data, error, loading, reload } = useResource(load);
+  const dnd = useBoardDnd({ boardId, cards: data?.cards ?? NO_CARDS, reload });
   const selected = useSelectedCard();
   const [addingTo, setAddingTo] = useState<ColumnDto | null>(null);
 
@@ -43,6 +49,7 @@ function BoardView({ boardId }: { boardId: number }) {
         ← 我的看板
       </Button>
       <ErrorAlert message={error} onRetry={() => void reload()} />
+      <ErrorAlert message={dnd.error} onClose={dnd.clearError} />
       {loading && <LoadingState />}
       {data && (
         <>
@@ -69,20 +76,23 @@ function BoardView({ boardId }: { boardId: number }) {
           {data.board.columns.length === 0 ? (
             <EmptyState>此看板沒有任何欄位。</EmptyState>
           ) : (
-            <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2, overflowX: 'auto', pb: 2 }}>
-              {data.board.columns.map((column) => (
-                <BoardColumnView
-                  key={column.id}
-                  board={data.board}
-                  column={column}
-                  onAddCard={canEditCards(data.board.myRole) ? () => setAddingTo(column) : undefined}
-                  onOpenCard={selected.open}
-                  cards={data.cards
-                    .filter((card) => card.columnId === column.id)
-                    .sort((a, b) => a.order - b.order)}
-                />
-              ))}
-            </Box>
+            <DragDropContext {...dnd.handlers} dragHandleUsageInstructions={DRAG_INSTRUCTIONS}>
+              <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2, overflowX: 'auto', pb: 2 }}>
+                {data.board.columns.map((column) => (
+                  <BoardColumnView
+                    key={column.id}
+                    board={data.board}
+                    column={column}
+                    onAddCard={canEditCards(data.board.myRole) ? () => setAddingTo(column) : undefined}
+                    onOpenCard={selected.open}
+                    dragLocked={dnd.moving}
+                    cards={dnd.cards
+                      .filter((card) => card.columnId === column.id)
+                      .sort((a, b) => a.order - b.order)}
+                  />
+                ))}
+              </Box>
+            </DragDropContext>
           )}
           {addingTo && (
             <CreateCardDialog
