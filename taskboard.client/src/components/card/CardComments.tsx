@@ -16,6 +16,7 @@ import { ConfirmDialog } from '../ConfirmDialog';
 import { ErrorAlert } from '../ErrorAlert';
 import { formatDateTime } from '../formatDate';
 import { LoadingState } from '../LoadingState';
+import { UserAvatar } from '../UserAvatar';
 
 interface Props {
   card: CardDto;
@@ -74,8 +75,9 @@ export function CardComments({ card, role, onDraftChange, onAdded }: Props) {
       )}
       <List aria-label="留言清單">
         {comments?.map((comment) => (
-          <ListItem key={comment.id} divider disableGutters sx={{ alignItems: 'flex-start', gap: 1 }}>
-            <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+          <ListItem key={comment.id} disableGutters sx={{ alignItems: 'flex-start', gap: 1 }}>
+            <UserAvatar name={comment.authorName} />
+            <Box sx={{ flexGrow: 1, minWidth: 0, bgcolor: 'grey.100', borderRadius: 1, p: 1.25 }}>
               <Typography variant="body2" color="text.secondary">
                 {comment.authorName}・{formatDateTime(comment.createdAt)}
               </Typography>

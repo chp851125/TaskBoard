@@ -9,6 +9,9 @@ export interface BoardSummaryDto {
   myRole: BoardRole;
   memberCount: number;
   cardCount: number;
+  doneCount: number;
+  overdueCount: number;
+  memberNames: string[];
 }
 
 export interface ColumnDto {

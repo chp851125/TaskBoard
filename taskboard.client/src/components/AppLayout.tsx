@@ -13,7 +13,11 @@ import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../auth/useAuth';
 import { GLOBAL_ROLE_LABELS } from './roleLabels';
 
-const NAV_ITEMS = [{ to: '/', label: '我的看板' }];
+const NAV_ITEMS = [
+  { to: '/', label: '我的看板' },
+  { to: '/dashboard', label: '總覽' },
+  { to: '/calendar', label: '行事曆' },
+];
 
 /** 登入後頁面的共用版面。 */
 export function AppLayout() {
@@ -86,7 +90,7 @@ export function AppLayout() {
           </Menu>
         </Toolbar>
       </AppBar>
-      <Container component="main" sx={{ py: 3, width: '100%' }}>
+      <Container component="main" maxWidth="xl" sx={{ py: 3, width: '100%' }}>
         {/* 換使用者時重新掛載頁面，避免殘留前一位使用者的資料。 */}
         <Outlet key={user.id} />
       </Container>

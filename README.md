@@ -5,8 +5,10 @@
 
 ## 功能清單
 - **登入與角色**：帳號密碼登入（JWT）；全域角色 Admin / Member，看板角色 Owner / Editor / Viewer。
-- **看板**：看板清單、建立、修改、刪除；成員、欄位（含 WIP 上限與順序）、標籤管理。
-- **卡片**：新增、編輯、指派、優先級、到期日、標籤、逾期標示、封存與還原。
+- **看板**：看板清單（完成進度、成員、逾期數）、建立、修改、刪除；成員、欄位（含 WIP 上限與順序）、標籤管理。
+- **總覽**：未完成、逾期、即將到期與近期完成的統計，指派給我的卡片、各看板進度、優先級分布、最近活動。
+- **行事曆**：依到期日排列的月曆，可只看指派給自己的卡片；手機寬度改為清單。
+- **卡片**：新增、編輯、指派、優先級、到期日、標籤、逾期標示、封存與還原；檢視者與已封存卡片顯示唯讀版面。
 - **拖曳**：跨欄或同欄調整順序（支援滑鼠與鍵盤）。
 - **留言與活動紀錄**：卡片留言、卡片活動紀錄、看板活動頁（分頁）。
 - **篩選**：依指派對象、標籤、優先級、是否逾期、關鍵字篩選，條件保留在網址上。
@@ -39,13 +41,17 @@ dotnet run --project TaskBoard.Server --launch-profile https
 ## Mock 帳號
 只存在於 Mock 資料；所有帳號**密碼統一**：`Taskboard123!`
 
-| 帳號 | 全域角色 | 產品開發 | 行銷活動 | 內部營運 |
-| --- | --- | --- | --- | --- |
-| `admin1`、`admin2`、`admin3` | Admin | 視同 Owner | 視同 Owner | 視同 Owner |
-| `member1` | Member | Owner | Viewer | Editor |
-| `member2` | Member | Editor | Owner | Viewer |
-| `member3` | Member | Viewer | Editor | Owner |
+| 帳號 | 全域角色 | 產品開發 | 行銷活動 | 內部營運 | 客服支援 | 人資招募 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `admin1`、`admin2`、`admin3` | Admin | 視同 Owner | 視同 Owner | 視同 Owner | 視同 Owner | 視同 Owner |
+| `member1` | Member | Owner | Viewer | Editor | Viewer | － |
+| `member2` | Member | Editor | Owner | Viewer | － | Viewer |
+| `member3` | Member | Viewer | Editor | Owner | － | － |
+| `member4` | Member | Editor | － | － | Owner | Editor |
+| `member5` | Member | － | Editor | Viewer | Editor | Owner |
+| `member6` | Member | － | － | － | － | － |
 
+- 「－」表示不是成員，看不到該看板。要比較檢視差異，可用 DEV 工具列切換：`admin1`（全部看板）、`member1`（四個看板、角色各異）、`member3`（較少看板）、`member6`（空白狀態）。
 - 登入 API：`POST /api/auth/login`；目前使用者：`GET /api/auth/me`（`Authorization: Bearer <token>`）。
 - Token 有效期 8 小時。開發用簽章金鑰在 `appsettings.Development.json`；其他環境以環境變數 `Jwt__SigningKey` 提供（至少 32 字元）。
 
@@ -54,6 +60,7 @@ dotnet run --project TaskBoard.Server --launch-profile https
 - **重置（建議）**：按畫面上 DEV 工具列的「重置測試資料」，或呼叫 `POST /api/dev/reset`。會重新產生 `SeedData/*.json` 並覆蓋 `App_Data`，同時做自我驗證。
 - **不重新產生種子資料**：停止伺服器後刪除 `TaskBoard.Server/App_Data/`，下次啟動時從現有的 `SeedData` 複製。
 - 逾期、今日到期等日期是相對「產生當天（UTC）」計算，想要新鮮資料請用第一種方式。
+- 範例資料有更新時，既有的 `App_Data` 不會自動改變，請重置一次。
 - 重置會改寫 `SeedData/*.json`，不需要的變更請勿 commit。
 
 ## 開發工具（僅 Development 環境）

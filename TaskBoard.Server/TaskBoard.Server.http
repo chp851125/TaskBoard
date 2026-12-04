@@ -381,3 +381,20 @@ Authorization: Bearer {{viewer.response.body.$.token}}
 ### 優先級不正確（預期 400）
 GET {{TaskBoard.Server_HostAddress}}/api/boards/1/cards?priority=extreme
 Authorization: Bearer {{viewer.response.body.$.token}}
+
+
+###############################################################
+### 總覽與行事曆（只含目前使用者看得到的看板）
+###############################################################
+
+### 總覽
+GET {{TaskBoard.Server_HostAddress}}/api/dashboard
+Authorization: Bearer {{viewer.response.body.$.token}}
+
+### 行事曆：到期日在區間內的卡片（含兩端，最多 62 天；請改成目前月份）
+GET {{TaskBoard.Server_HostAddress}}/api/calendar?from=2026-12-01&to=2026-12-31
+Authorization: Bearer {{viewer.response.body.$.token}}
+
+### 缺少日期（預期 400）
+GET {{TaskBoard.Server_HostAddress}}/api/calendar
+Authorization: Bearer {{viewer.response.body.$.token}}

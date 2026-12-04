@@ -50,11 +50,20 @@ export function BoardColumnView({
             aria-labelledby={headingId}
             variant="outlined"
             sx={{
-              // 手機寬度時露出下一欄的邊緣，提示可左右捲動。
-              width: { xs: 'min(280px, 82vw)', sm: 280 },
-              flexShrink: 0,
-              bgcolor: snapshot.isDraggingOver ? 'grey.200' : 'grey.100',
-              ...(isFull && { borderColor: 'error.main', borderWidth: 2 }),
+              // 寬螢幕時平均分配寬度；手機寬度時露出下一欄的邊緣，提示可左右捲動。
+              flex: { xs: '0 0 min(280px, 82vw)', sm: '1 0 240px' },
+              maxWidth: { sm: 400 },
+              minWidth: 0,
+              overflow: 'hidden',
+              bgcolor: snapshot.isDraggingOver ? '#d9deec' : '#e3e7f1',
+              borderTopWidth: 4,
+              borderTopColor: column.isDoneColumn ? 'success.main' : 'primary.main',
+              ...(isFull && {
+                borderColor: 'error.main',
+                borderTopColor: 'error.main',
+                borderWidth: 2,
+                borderTopWidth: 4,
+              }),
               // 用 outline 與底色提示，不改變尺寸，避免干擾拖曳中的位置計算。
               ...(blocked && {
                 bgcolor: '#fdecea',

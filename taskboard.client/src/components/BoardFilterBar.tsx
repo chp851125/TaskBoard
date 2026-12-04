@@ -24,7 +24,7 @@ export function BoardFilterBar({ board, filter, activeCount, update, clear }: Pr
   const unknownLabel = labelId !== undefined && !board.labels.some((l) => l.id === labelId);
 
   return (
-    <Box component="section" aria-label="卡片篩選" sx={{ mb: 2 }}>
+    <Box component="section" aria-label="卡片篩選">
       <Button
         variant="outlined"
         size="small"

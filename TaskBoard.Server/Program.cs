@@ -82,6 +82,7 @@ builder.Services.AddScoped<ILabelService, LabelService>();
 builder.Services.AddScoped<ICardService, CardService>();
 builder.Services.AddScoped<ICommentService, CommentService>();
 builder.Services.AddScoped<IActivityService, ActivityService>();
+builder.Services.AddScoped<IOverviewService, OverviewService>();
 
 // Dev 端點與資料產生器：只有 Development 才註冊，其他環境不存在。
 if (builder.Environment.IsDevelopment())

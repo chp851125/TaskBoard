@@ -1,8 +1,8 @@
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import Paper from '@mui/material/Paper';
 import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
-import Typography from '@mui/material/Typography';
 import { useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { boardsApi } from '../api/boardsApi';
@@ -12,6 +12,7 @@ import { BoardSettingsPanel } from '../components/manage/BoardSettingsPanel';
 import { ColumnsPanel } from '../components/manage/ColumnsPanel';
 import { LabelsPanel } from '../components/manage/LabelsPanel';
 import { MembersPanel } from '../components/manage/MembersPanel';
+import { PageHeader } from '../components/PageHeader';
 import { useBoardId } from '../hooks/useBoardId';
 import { useResource } from '../hooks/useResource';
 import { ForbiddenPage } from './ForbiddenPage';
@@ -49,24 +50,24 @@ function ManageView({ boardId }: { boardId: number }) {
       )}
       {board && canManageBoard(board.myRole) && (
         <>
-          <Typography variant="h5" component="h1" sx={{ mb: 2, overflowWrap: 'anywhere' }}>
-            看板管理：{board.name}
-          </Typography>
-          <Tabs
-            value={tab}
-            onChange={(_, value: number) => setTab(value)}
-            variant="scrollable"
-            allowScrollButtonsMobile
-            aria-label="看板管理分頁"
-            sx={{ borderBottom: 1, borderColor: 'divider', mb: 3 }}
-          >
-            {TABS.map((item) => (
-              <Tab key={item.label} label={item.label} />
-            ))}
-          </Tabs>
-          <Box>
-            <Panel board={board} onChanged={reload} />
-          </Box>
+          <PageHeader title={`看板管理：${board.name}`} />
+          <Paper variant="outlined" sx={{ px: { xs: 1.5, sm: 3 }, pb: 3 }}>
+            <Tabs
+              value={tab}
+              onChange={(_, value: number) => setTab(value)}
+              variant="scrollable"
+              allowScrollButtonsMobile
+              aria-label="看板管理分頁"
+              sx={{ borderBottom: 1, borderColor: 'divider', mb: 3 }}
+            >
+              {TABS.map((item) => (
+                <Tab key={item.label} label={item.label} />
+              ))}
+            </Tabs>
+            <Box>
+              <Panel board={board} onChanged={reload} />
+            </Box>
+          </Paper>
         </>
       )}
     </>
