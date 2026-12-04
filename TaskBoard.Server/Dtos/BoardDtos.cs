@@ -18,6 +18,12 @@ public record BoardMemberDto(int UserId, string Username, string DisplayName, Bo
     public static BoardMemberDto From(BoardMember m, User u) => new(u.Id, u.Username, u.DisplayName, m.Role);
 }
 
+/// <summary>可加入看板的使用者（尚非成員）。</summary>
+public record MemberCandidateDto(int UserId, string Username, string DisplayName)
+{
+    public static MemberCandidateDto From(User u) => new(u.Id, u.Username, u.DisplayName);
+}
+
 public record LabelDto(int Id, int BoardId, string Name, string Color)
 {
     public static LabelDto From(Label l) => new(l.Id, l.BoardId, l.Name, l.Color);

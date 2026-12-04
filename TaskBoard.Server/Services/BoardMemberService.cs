@@ -7,6 +7,8 @@ namespace TaskBoard.Server.Services;
 
 public interface IBoardMemberService
 {
+    /// <summary>尚未加入此看板的使用者，供 Owner 挑選新成員。</summary>
+    IReadOnlyList<MemberCandidateDto> GetCandidates(int boardId);
     BoardMemberDto AddMember(int boardId, AddMemberRequest request);
     BoardMemberDto ChangeRole(int boardId, int userId, BoardRole role);
     /// <summary>不可移除最後一位 Owner；被移除者的卡片指派會清空並寫入活動紀錄（B9）。</summary>
@@ -23,6 +25,16 @@ public class BoardMemberService(
 {
     // 「最後一位 Owner」檢查與寫入需整段互斥，避免兩個請求同時降級/移除不同 Owner。
     private static readonly object Gate = new();
+
+    public IReadOnlyList<MemberCandidateDto> GetCandidates(int boardId)
+    {
+        access.Require(boardId, BoardRole.Owner);
+        var memberIds = members.Find(m => m.BoardId == boardId).Select(m => m.UserId).ToHashSet();
+        return users.Find(u => !memberIds.Contains(u.Id))
+            .OrderBy(u => u.DisplayName, StringComparer.Ordinal)
+            .Select(MemberCandidateDto.From)
+            .ToList();
+    }
 
     public BoardMemberDto AddMember(int boardId, AddMemberRequest request)
     {
