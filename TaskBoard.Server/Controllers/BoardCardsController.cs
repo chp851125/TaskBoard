@@ -11,7 +11,8 @@ namespace TaskBoard.Server.Controllers;
 public class BoardCardsController(ICardService cards) : ControllerBase
 {
     [HttpGet]
-    public ActionResult<IReadOnlyList<CardDto>> GetAll(int boardId) => Ok(cards.GetCards(boardId));
+    public ActionResult<IReadOnlyList<CardDto>> GetAll(int boardId, [FromQuery] CardFilter filter) =>
+        Ok(cards.GetCards(boardId, filter));
 
     [HttpGet("archived")]
     public ActionResult<IReadOnlyList<CardDto>> GetArchived(int boardId) => Ok(cards.GetArchivedCards(boardId));

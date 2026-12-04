@@ -296,3 +296,84 @@ Authorization: Bearer {{editor.response.body.$.token}}
 ### 還原到 WIP 已滿欄位（預期 400）
 POST {{TaskBoard.Server_HostAddress}}/api/boards/1/cards/9/restore
 Authorization: Bearer {{editor.response.body.$.token}}
+
+
+###############################################################
+### 階段 5：留言 / 活動紀錄 / 卡片篩選
+### 先重設資料：POST /api/dev/reset（沿用上方 owner / editor / viewer / admin token）
+### Mock board 1：留言 1、3 由 member1(4, Owner)、留言 2 由 member2(5, Editor) 撰寫，分別在卡片 1、3、2
+### 卡片 5 已封存；標籤 1=Bug、2=功能、3=文件
+###############################################################
+
+### 卡片留言清單（舊到新；Viewer 可讀）
+GET {{TaskBoard.Server_HostAddress}}/api/boards/1/cards/1/comments
+Authorization: Bearer {{viewer.response.body.$.token}}
+
+### 新增留言（Owner/Editor/Admin；內容 1~500 字，寫入活動紀錄）
+POST {{TaskBoard.Server_HostAddress}}/api/boards/1/cards/1/comments
+Authorization: Bearer {{editor.response.body.$.token}}
+Content-Type: application/json
+
+{ "content": "這張卡片我來處理。" }
+
+### Viewer 留言（預期 403）
+POST {{TaskBoard.Server_HostAddress}}/api/boards/1/cards/1/comments
+Authorization: Bearer {{viewer.response.body.$.token}}
+Content-Type: application/json
+
+{ "content": "不該成功" }
+
+### 已封存卡片留言（預期 400）
+POST {{TaskBoard.Server_HostAddress}}/api/boards/1/cards/5/comments
+Authorization: Bearer {{editor.response.body.$.token}}
+Content-Type: application/json
+
+{ "content": "不該成功" }
+
+### 空白內容（預期 400）
+POST {{TaskBoard.Server_HostAddress}}/api/boards/1/cards/1/comments
+Authorization: Bearer {{editor.response.body.$.token}}
+Content-Type: application/json
+
+{ "content": "   " }
+
+### Editor 刪除他人留言（預期 403）
+DELETE {{TaskBoard.Server_HostAddress}}/api/boards/1/cards/1/comments/1
+Authorization: Bearer {{editor.response.body.$.token}}
+
+### 留言者本人刪除（預期 204）
+DELETE {{TaskBoard.Server_HostAddress}}/api/boards/1/cards/3/comments/2
+Authorization: Bearer {{editor.response.body.$.token}}
+
+### Owner 刪除（預期 204；Admin 亦可）
+DELETE {{TaskBoard.Server_HostAddress}}/api/boards/1/cards/1/comments/1
+Authorization: Bearer {{owner.response.body.$.token}}
+
+### 看板活動紀錄（每頁 20，新到舊；page 從 1 起算）
+GET {{TaskBoard.Server_HostAddress}}/api/boards/1/activities?page=1
+Authorization: Bearer {{viewer.response.body.$.token}}
+
+### 卡片活動紀錄
+GET {{TaskBoard.Server_HostAddress}}/api/boards/1/cards/1/activities
+Authorization: Bearer {{viewer.response.body.$.token}}
+
+### ---- 卡片篩選（可任意組合，AND）----
+### 依指派對象
+GET {{TaskBoard.Server_HostAddress}}/api/boards/1/cards?assigneeId=4
+Authorization: Bearer {{viewer.response.body.$.token}}
+
+### 依標籤 + 優先級
+GET {{TaskBoard.Server_HostAddress}}/api/boards/1/cards?labelId=2&priority=urgent
+Authorization: Bearer {{viewer.response.body.$.token}}
+
+### 只看逾期
+GET {{TaskBoard.Server_HostAddress}}/api/boards/1/cards?isOverdue=true
+Authorization: Bearer {{viewer.response.body.$.token}}
+
+### 關鍵字（標題或描述，不分大小寫）+ 未逾期
+GET {{TaskBoard.Server_HostAddress}}/api/boards/1/cards?keyword=報表&isOverdue=false
+Authorization: Bearer {{viewer.response.body.$.token}}
+
+### 優先級不正確（預期 400）
+GET {{TaskBoard.Server_HostAddress}}/api/boards/1/cards?priority=extreme
+Authorization: Bearer {{viewer.response.body.$.token}}
