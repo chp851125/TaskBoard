@@ -38,6 +38,7 @@ export function OverviewCardRow({ card }: { card: OverviewCardDto }) {
           </Typography>
           <Typography variant="body2" color="text.secondary" noWrap>
             {card.boardName}・{card.columnName}・{card.assigneeName ?? '未指派'}
+            {card.collaboratorNames.length > 0 && `＋${card.collaboratorNames.length} 人協作`}
           </Typography>
         </Box>
         <Box sx={{ textAlign: 'right', flexShrink: 0 }}>

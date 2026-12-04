@@ -11,6 +11,9 @@ import { BoardManagePage } from './pages/BoardManagePage';
 import { BoardPage } from './pages/BoardPage';
 import { CalendarPage } from './pages/CalendarPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { DelayReportPage } from './pages/DelayReportPage';
+import { GanttPage } from './pages/GanttPage';
+import { NewBoardPage } from './pages/NewBoardPage';
 import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
@@ -29,7 +32,10 @@ function App() {
               <Route index element={<BoardListPage />} />
               <Route path="dashboard" element={<DashboardPage />} />
               <Route path="calendar" element={<CalendarPage />} />
+              <Route path="delays" element={<DelayReportPage />} />
+              <Route path="boards/new" element={<NewBoardPage />} />
               <Route path="boards/:boardId" element={<BoardPage />} />
+              <Route path="boards/:boardId/gantt" element={<GanttPage />} />
               <Route path="boards/:boardId/activities" element={<BoardActivitiesPage />} />
               <Route path="boards/:boardId/archived" element={<ArchivedCardsPage />} />
               <Route path="boards/:boardId/manage" element={<BoardManagePage />} />

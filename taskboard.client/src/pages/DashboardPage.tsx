@@ -79,7 +79,7 @@ function DashboardContent({ data }: { data: DashboardDto }) {
       </Box>
 
       <Box sx={TWO_COLUMNS}>
-        <SectionCard title={`指派給我（${data.myCards.length}）`}>
+        <SectionCard title={`我負責或協作（${data.myCards.length}）`}>
           <CardRows cards={data.myCards} empty="目前沒有指派給您的未完成卡片。" />
         </SectionCard>
         <SectionCard

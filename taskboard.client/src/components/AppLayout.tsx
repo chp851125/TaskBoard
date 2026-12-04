@@ -17,6 +17,7 @@ const NAV_ITEMS = [
   { to: '/', label: '我的看板' },
   { to: '/dashboard', label: '總覽' },
   { to: '/calendar', label: '行事曆' },
+  { to: '/delays', label: '落後分析' },
 ];
 
 /** 登入後頁面的共用版面。 */

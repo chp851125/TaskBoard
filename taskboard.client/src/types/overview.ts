@@ -12,6 +12,8 @@ export interface OverviewCardDto {
   dueDate: string | null;
   assigneeId: number | null;
   assigneeName: string | null;
+  collaboratorIds: number[];
+  collaboratorNames: string[];
   isDone: boolean;
   isOverdue: boolean;
 }

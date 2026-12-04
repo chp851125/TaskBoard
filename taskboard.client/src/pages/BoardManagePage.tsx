@@ -12,6 +12,7 @@ import { BoardSettingsPanel } from '../components/manage/BoardSettingsPanel';
 import { ColumnsPanel } from '../components/manage/ColumnsPanel';
 import { LabelsPanel } from '../components/manage/LabelsPanel';
 import { MembersPanel } from '../components/manage/MembersPanel';
+import { MilestonesPanel } from '../components/manage/MilestonesPanel';
 import { PageHeader } from '../components/PageHeader';
 import { useBoardId } from '../hooks/useBoardId';
 import { useResource } from '../hooks/useResource';
@@ -24,6 +25,7 @@ const TABS = [
   { label: '成員', Panel: MembersPanel },
   { label: '欄位', Panel: ColumnsPanel },
   { label: '標籤', Panel: LabelsPanel },
+  { label: '里程碑', Panel: MilestonesPanel },
 ];
 
 export function BoardManagePage() {

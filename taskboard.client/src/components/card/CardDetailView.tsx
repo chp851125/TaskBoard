@@ -2,15 +2,20 @@ import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
 import Typography from '@mui/material/Typography';
 import type { ReactNode } from 'react';
+import { useBoardCards } from '../../hooks/useBoardCards';
 import type { BoardDetailDto, CardDto } from '../../types';
 import { PRIORITY_COLORS, PRIORITY_LABELS } from '../boardConstants';
 import { formatDate, formatDateTime } from '../formatDate';
 import { LabelChip } from '../LabelChip';
+import { memberName } from '../memberName';
 import { UserAvatar } from '../UserAvatar';
 
 /** 唯讀的卡片內容（檢視者、已封存卡片）。 */
 export function CardDetailView({ board, card }: { board: BoardDetailDto; card: CardDto }) {
-  const assignee = board.members.find((m) => m.userId === card.assigneeId)?.displayName ?? null;
+  const assignee = memberName(board, card.assigneeId);
+  const collaborators = card.collaboratorIds.map((id) => memberName(board, id) ?? '（非看板成員）');
+  const milestone = board.milestones.find((m) => m.id === card.milestoneId);
+  const { cardTitle } = useBoardCards(board.id);
   const column = board.columns.find((c) => c.id === card.columnId)?.name;
   const labels = board.labels.filter((label) => card.labelIds.includes(label.id));
 
@@ -35,11 +40,15 @@ export function CardDetailView({ board, card }: { board: BoardDetailDto; card: C
         sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 1.5, my: 2 }}
       >
         <Field label="欄位">{column}</Field>
-        <Field label="指派人">
+        <Field label="主要負責人">
           <UserAvatar name={assignee} size={24} />
           {assignee ?? '未指派'}
         </Field>
+        <Field label="協作者">{collaborators.join('、') || '無'}</Field>
+        <Field label="里程碑">{milestone?.name ?? '無'}</Field>
+        <Field label="開始日期">{card.startDate ? formatDate(card.startDate) : '無'}</Field>
         <Field label="到期日">{card.dueDate ? formatDate(card.dueDate) : '無'}</Field>
+        <Field label="前置任務">{card.predecessorIds.map(cardTitle).join('、') || '無'}</Field>
         <Field label="完成時間">
           {card.completedAt ? formatDateTime(card.completedAt) : '尚未完成'}
         </Field>

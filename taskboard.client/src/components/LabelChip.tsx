@@ -1,12 +1,24 @@
-import Chip from '@mui/material/Chip';
+import Chip, { type ChipProps } from '@mui/material/Chip';
 import type { LabelDto } from '../types';
 
-export function LabelChip({ label }: { label: Pick<LabelDto, 'name' | 'color'> }) {
+type Props = Omit<ChipProps, 'label' | 'sx'> & { label: Pick<LabelDto, 'name' | 'color'> };
+
+/** 帶 onDelete 時顯示「×」。其餘屬性傳給 Chip。 */
+export function LabelChip({ label, ...rest }: Props) {
   return (
     <Chip
       size="small"
+      {...rest}
       label={label.name}
-      sx={(theme) => ({ bgcolor: label.color, color: theme.palette.getContrastText(label.color) })}
+      sx={(theme) => {
+        const text = theme.palette.getContrastText(label.color);
+        return {
+          bgcolor: label.color,
+          color: text,
+          '& .MuiChip-deleteIcon': { color: text, opacity: 0.75 },
+          '& .MuiChip-deleteIcon:hover': { color: text, opacity: 1 },
+        };
+      }}
     />
   );
 }

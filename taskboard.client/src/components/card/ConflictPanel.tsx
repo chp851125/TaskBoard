@@ -3,6 +3,7 @@ import AlertTitle from '@mui/material/AlertTitle';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
+import { useBoardCards } from '../../hooks/useBoardCards';
 import type { BoardDetailDto, CardDto } from '../../types';
 import { formatDateTime } from '../formatDate';
 import { CARD_FIELD_LABELS, changedFields, describeValue, toDraft, type CardDraft } from './cardDraft';
@@ -20,6 +21,7 @@ interface Props {
 
 /** B10：版本衝突時列出差異，讓使用者決定重新套用或放棄。 */
 export function ConflictPanel({ board, base, mine, latest, busy, onReapply, onDiscard }: Props) {
+  const { cardTitle } = useBoardCards(board.id);
   const theirs = toDraft(latest);
   const myFields = changedFields(base, mine);
   const otherFields = changedFields(base, theirs);
@@ -40,9 +42,9 @@ export function ConflictPanel({ board, base, mine, latest, busy, onReapply, onDi
             <strong>{CARD_FIELD_LABELS[field]}</strong>
             {otherFields.includes(field) && '（雙方都改過）'}
             <br />
-            您的修改：{describeValue(mine, field, board)}
+            您的修改：{describeValue(mine, field, board, cardTitle)}
             <br />
-            最新內容：{describeValue(theirs, field, board)}
+            最新內容：{describeValue(theirs, field, board, cardTitle)}
           </Typography>
         ))}
       </Box>

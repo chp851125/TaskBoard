@@ -7,6 +7,7 @@ import Typography from '@mui/material/Typography';
 import { canEditCards } from '../auth/boardPermissions';
 import type { BoardDetailDto, CardDto, ColumnDto } from '../types';
 import { CardItem } from './CardItem';
+import { memberName } from './memberName';
 
 interface Props {
   board: BoardDetailDto;
@@ -116,9 +117,10 @@ export function BoardColumnView({
                   draggable={canEditCards(board.myRole) && !card.isArchived}
                   dragLocked={dragLocked}
                   onOpen={() => onOpenCard(card.id)}
-                  assigneeName={
-                    board.members.find((m) => m.userId === card.assigneeId)?.displayName ?? null
-                  }
+                  assigneeName={memberName(board, card.assigneeId)}
+                  collaboratorNames={card.collaboratorIds.map(
+                    (id) => memberName(board, id) ?? '（非看板成員）',
+                  )}
                   labels={board.labels.filter((label) => card.labelIds.includes(label.id))}
                 />
               ))}

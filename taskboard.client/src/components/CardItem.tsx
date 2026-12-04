@@ -1,4 +1,5 @@
 import { Draggable } from '@hello-pangea/dnd';
+import AvatarGroup from '@mui/material/AvatarGroup';
 import Box from '@mui/material/Box';
 import ButtonBase from '@mui/material/ButtonBase';
 import Chip from '@mui/material/Chip';
@@ -13,7 +14,9 @@ import { UserAvatar } from './UserAvatar';
 
 interface Props {
   card: CardDto;
+  /** 主要負責人。 */
   assigneeName: string | null;
+  collaboratorNames: string[];
   labels: LabelDto[];
   onOpen: () => void;
   /** 在欄位中的位置。 */
@@ -28,6 +31,7 @@ interface Props {
 export function CardItem({
   card,
   assigneeName,
+  collaboratorNames,
   labels,
   onOpen,
   index,
@@ -103,10 +107,27 @@ export function CardItem({
             </Box>
             <Divider sx={{ my: 1 }} />
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-              <UserAvatar name={assigneeName} />
+              <AvatarGroup
+                max={4}
+                sx={{ '& .MuiAvatar-root': { width: 28, height: 28, fontSize: 11 } }}
+              >
+                <UserAvatar name={assigneeName} />
+                {collaboratorNames.map((name, i) => (
+                  <UserAvatar key={i} name={name} />
+                ))}
+              </AvatarGroup>
               <Box sx={{ minWidth: 0 }}>
-                <Typography variant="body2" noWrap>
+                <Typography
+                  variant="body2"
+                  noWrap
+                  title={
+                    collaboratorNames.length > 0
+                      ? `主要負責人：${assigneeName}；協作者：${collaboratorNames.join('、')}`
+                      : undefined
+                  }
+                >
                   {assigneeName ?? '未指派'}
+                  {collaboratorNames.length > 0 && `（主責）＋${collaboratorNames.length} 人協作`}
                 </Typography>
                 <Typography
                   variant="caption"
