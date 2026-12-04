@@ -119,3 +119,12 @@
 - 驗證：前端先擋必填與長度；後端 `fieldErrors` 顯示在對應欄位（`toCardFieldErrors`），其他訊息用 `ErrorAlert`。
 - `useAction` 另回傳 `fieldErrors`；進行中再次呼叫 `run` 會忽略並回 `false`。送出鈕用 MUI `Button` 的 `loading`（`FormDialog` 已內建）。
 - 日期顯示用 `components/formatDate.ts`（`formatDate`、`formatDateTime`）。卡片與留言長度上限同樣放 `boardConstants.ts`。
+
+### 拖曳（階段 9）
+- 套件 `@hello-pangea/dnd`。`DragDropContext` 在 `BoardPage`，欄位（`BoardColumnView`）是 `Droppable`（`droppableId` = 欄位 Id），卡片（`CardItem`）是 `Draggable`（`draggableId` = 卡片 Id）。
+- 拖曳邏輯放 `hooks/useBoardDnd`：樂觀更新、呼叫 `cardsApi.move`、重抓。這是「寫入後重抓、不在前端拼湊」的唯一例外，只暫時調整欄位與順序，`completedAt`、`isOverdue`、`version` 以重抓結果為準。
+- 移動失敗（WIP、409、403 等）回復原位、重抓並在看板上方顯示後端訊息。移動處理中（含重抓）全部卡片暫停拖曳，避免帶舊的 `version`。
+- 可拖曳條件：`canEditCards` 且未封存。已滿欄位不停用放置，只在別欄卡片拖到上方時提示「無法移入」，原因由後端回覆。
+- 拖曳中不可改變看板的版面尺寸（含上方訊息）；提示用 `outline`、底色。清單內卡片間距用 margin，不用 flex `gap`。
+- 鍵盤：可拖曳的卡片以空白鍵拿起 / 放下、Enter 開啟；操作說明與朗讀訊息用繁體中文。
+- 卡片有 `completedAt` 時在看板卡片上顯示「完成於」。
