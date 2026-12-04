@@ -33,7 +33,8 @@
 - `DevController` 與 `DevDataService` 只在 Development 註冊；其他環境由 `DevFeatureProvider` 移除控制器，路由不存在。
 - Dev 端點命名規則：`/api/dev/...`；新增 Dev 功能一律放 `Dev/` 命名空間（否則不會被移除）。
 - Mock 資料慣例：Order 從 0 起算且同欄（含已封存卡片）連續；Mock 帳號 `admin1~3`、`member1~3`，密碼統一（見 README）；
-  Admin 不加入看板成員（用來驗證 B1）；每個看板成員為 Owner / Editor / Viewer 各一位。
+  Admin 不加入看板成員（用來驗證 B1）。
+- 看板內容定義在 `SeedGenerator.BoardTemplates`：成員（第一位 Owner、第二位 Editor）、標籤、欄位、卡片、留言。各使用者可見看板與角色刻意不同，`member6` 不屬於任何看板；調整時同步更新 README 帳號表。
 - `JsonFileRepository<T>.OverwriteAppData` 只供 Dev reset 使用。
 
 ## 看板 API（階段 3）
@@ -140,3 +141,17 @@
 - 錯誤頁：頁面主要資料的錯誤用 `pages/PageError`（404→`NotFoundPage`、403→`ForbiddenPage`，其他→`ErrorAlert`）；整頁錯誤外殼為 `components/ErrorPage`。
 - 清單沒有資料時一律顯示文字：整區用 `EmptyState`，欄位或面板內用次要文字。
 - RWD 以 MUI 斷點 `sm` 區分手機：導覽與帳號收進選單、篩選列收合、欄位橫向捲動、卡片面板全螢幕且標題列固定、`DevToolbar` 不固定在底部。
+
+### 總覽與行事曆
+- 後端：`IOverviewService`（`OverviewService`、`OverviewController`、`Dtos/OverviewDtos.cs`）；路由 `GET /api/dashboard`、`GET /api/calendar?from=&to=`（`yyyy-MM-dd`，含兩端，最多 62 天）。
+- 跨看板的可見範圍一律用 `IBoardAccess.Visible()`（B1）；逾期判斷一律用 `Services/CardRules`（B6）。
+- 前端路由 `/dashboard`（`DashboardPage`）、`/calendar`（`CalendarPage`，查詢參數 `?month=yyyy-MM`、`?mine=true`）；API 檔 `overviewApi`，型別 `types/overview.ts`。
+- 行事曆日期以 UTC 字串運算（`components/calendarMonth.ts`）；跨看板的卡片連結用 `components/cardLink.ts`。
+
+### 視覺風格
+- 淺色底搭配卡片：區塊用 `Paper variant="outlined"`（陰影在 `theme.ts` 統一設定）；可點擊的大卡片用 `HOVER_LIFT`。
+- 共用元件：`PageHeader`（頁面標題卡）、`SectionCard`（有標題的區塊）、`UserAvatar`、`ProgressMeter`、`OverviewCardRow`；活動描述用 `components/activityText.ts`。
+- 版面寬度 `maxWidth="xl"`；看板欄位平均分配寬度（最小 240px），放不下才橫向捲動。
+- 看板卡片左側色條代表優先級（`PRIORITY_ACCENTS`），並保留文字標示。
+- 不可編輯的卡片（檢視者、已封存）用 `components/card/CardDetailView`，不顯示停用的表單。
+- `BoardSummaryDto` 的卡片數、完成數、逾期數只算未封存卡片。
