@@ -14,7 +14,13 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
-var mvc = builder.Services.AddControllers().AddJsonOptions(o =>
+var mvc = builder.Services.AddControllers(o =>
+{
+    // 查詢參數 / 路由值型別不符時的訊息改為繁體中文（屬性與方法參數走不同的訊息）。
+    o.ModelBindingMessageProvider.SetAttemptedValueIsInvalidAccessor((value, field) => $"{field} 的值『{value}』不正確。");
+    o.ModelBindingMessageProvider.SetNonPropertyAttemptedValueIsInvalidAccessor(value => $"值『{value}』不正確。");
+})
+.AddJsonOptions(o =>
 {
     o.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
     o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase));

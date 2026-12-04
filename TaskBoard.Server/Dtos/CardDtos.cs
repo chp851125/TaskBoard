@@ -19,6 +19,21 @@ public record CardDto(
 
 // ---- 請求 ----
 
+/// <summary>看板卡片清單的查詢參數；有提供的條件以 AND 組合。</summary>
+public class CardFilter
+{
+    public int? AssigneeId { get; set; }
+    public int? LabelId { get; set; }
+
+    /// <summary>low / medium / high / urgent。以字串接收，由 Service 驗證。</summary>
+    public string? Priority { get; set; }
+
+    public bool? IsOverdue { get; set; }
+
+    /// <summary>比對標題與描述，不分大小寫。</summary>
+    public string? Keyword { get; set; }
+}
+
 public class CreateCardRequest
 {
     [Required(ErrorMessage = "請指定欄位。")]
