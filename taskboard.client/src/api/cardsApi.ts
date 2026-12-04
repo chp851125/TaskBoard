@@ -1,11 +1,12 @@
-import type { CardDto, CreateCardRequest, MoveCardRequest, UpdateCardRequest } from '../types';
+import type { CardDto, CardFilter, CreateCardRequest, MoveCardRequest, UpdateCardRequest } from '../types';
 import { apiRequest } from './client';
 
 const base = (boardId: number) => `/boards/${boardId}/cards`;
 
 export const cardsApi = {
-  /** 未封存卡片。 */
-  getAll: (boardId: number) => apiRequest<CardDto[]>(base(boardId)),
+  /** 未封存卡片；filter 的條件以 AND 組合。 */
+  getAll: (boardId: number, filter?: CardFilter) =>
+    apiRequest<CardDto[]>(base(boardId), { query: { ...filter } }),
   getArchived: (boardId: number) => apiRequest<CardDto[]>(`${base(boardId)}/archived`),
   get: (boardId: number, cardId: number) => apiRequest<CardDto>(`${base(boardId)}/${cardId}`),
   create: (boardId: number, request: CreateCardRequest) =>

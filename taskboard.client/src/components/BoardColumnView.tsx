@@ -11,8 +11,12 @@ import { CardItem } from './CardItem';
 interface Props {
   board: BoardDetailDto;
   column: ColumnDto;
-  /** 此欄的未封存卡片，已依順序排好。 */
+  /** 此欄要顯示的卡片（篩選後），已依順序排好。 */
   cards: CardDto[];
+  /** 此欄全部未封存卡片數，WIP 以它計算（B3）。 */
+  totalCount: number;
+  /** 是否套用了篩選。 */
+  filtered: boolean;
   /** 未提供時（檢視者）不顯示新增按鈕。 */
   onAddCard?: () => void;
   onOpenCard: (cardId: number) => void;
@@ -24,12 +28,15 @@ export function BoardColumnView({
   board,
   column,
   cards,
+  totalCount,
+  filtered,
   onAddCard,
   onOpenCard,
   dragLocked,
 }: Props) {
   const { wipLimit } = column;
-  const isFull = wipLimit !== null && cards.length >= wipLimit;
+  const isFull = wipLimit !== null && totalCount >= wipLimit;
+  const total = wipLimit === null ? `${totalCount} 張` : `${totalCount} / ${wipLimit}`;
   const headingId = `column-${column.id}`;
 
   return (
@@ -43,7 +50,8 @@ export function BoardColumnView({
             aria-labelledby={headingId}
             variant="outlined"
             sx={{
-              width: 280,
+              // 手機寬度時露出下一欄的邊緣，提示可左右捲動。
+              width: { xs: 'min(280px, 82vw)', sm: 280 },
               flexShrink: 0,
               bgcolor: snapshot.isDraggingOver ? 'grey.200' : 'grey.100',
               ...(isFull && { borderColor: 'error.main', borderWidth: 2 }),
@@ -74,7 +82,7 @@ export function BoardColumnView({
                 {column.name}
               </Typography>
               <Typography variant="body2" component="span" sx={{ whiteSpace: 'nowrap' }}>
-                {wipLimit === null ? `${cards.length} 張` : `${cards.length} / ${wipLimit}`}
+                {filtered ? `顯示 ${cards.length}・共 ${total}` : total}
               </Typography>
               {isFull && (
                 <Chip
@@ -112,7 +120,7 @@ export function BoardColumnView({
                   color="text.secondary"
                   sx={{ p: 1, visibility: snapshot.isDraggingOver ? 'hidden' : 'visible' }}
                 >
-                  沒有卡片
+                  {totalCount === 0 ? '沒有卡片' : '沒有符合條件的卡片'}
                 </Typography>
               )}
               {provided.placeholder}

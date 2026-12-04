@@ -32,3 +32,5 @@ export const LABEL_NAME_MAX = 20;
 export const CARD_TITLE_MAX = 100;
 export const CARD_DESCRIPTION_MAX = 2000;
 export const COMMENT_MAX = 500;
+/** 篩選關鍵字的輸入上限（僅前端）。 */
+export const KEYWORD_MAX = 100;
