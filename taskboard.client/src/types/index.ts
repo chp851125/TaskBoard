@@ -6,3 +6,4 @@ export type * from './comment';
 export type * from './common';
 export type * from './dev';
 export type * from './enums';
+export type * from './overview';

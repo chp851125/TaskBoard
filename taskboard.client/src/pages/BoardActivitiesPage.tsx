@@ -2,6 +2,7 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Pagination from '@mui/material/Pagination';
 import PaginationItem from '@mui/material/PaginationItem';
+import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
 import { useCallback } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -10,6 +11,7 @@ import { boardsApi } from '../api/boardsApi';
 import { ActivityList } from '../components/ActivityList';
 import { EmptyState } from '../components/EmptyState';
 import { LoadingState } from '../components/LoadingState';
+import { PageHeader } from '../components/PageHeader';
 import { useBoardId } from '../hooks/useBoardId';
 import { useResource } from '../hooks/useResource';
 import { NotFoundPage } from './NotFoundPage';
@@ -48,9 +50,7 @@ function ActivitiesView({ boardId }: { boardId: number }) {
       {loading && <LoadingState />}
       {data && (
         <>
-          <Typography variant="h5" component="h1" sx={{ mb: 2, overflowWrap: 'anywhere' }}>
-            {data.board.name}：活動紀錄
-          </Typography>
+          <PageHeader title={`${data.board.name}：活動紀錄`} />
           {data.result.totalCount === 0 ? (
             <EmptyState>這個看板還沒有活動紀錄。</EmptyState>
           ) : data.result.items.length === 0 ? (
@@ -65,7 +65,9 @@ function ActivitiesView({ boardId }: { boardId: number }) {
               <Typography variant="body2" color="text.secondary">
                 共 {data.result.totalCount} 筆，第 {page} / {data.result.totalPages} 頁
               </Typography>
-              <ActivityList activities={data.result.items} label="看板活動" />
+              <Paper variant="outlined" sx={{ px: 2, mt: 1 }}>
+                <ActivityList activities={data.result.items} label="看板活動" />
+              </Paper>
             </>
           )}
           {data.result.totalPages > 1 && (

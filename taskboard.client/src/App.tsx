@@ -9,6 +9,8 @@ import { BoardActivitiesPage } from './pages/BoardActivitiesPage';
 import { BoardListPage } from './pages/BoardListPage';
 import { BoardManagePage } from './pages/BoardManagePage';
 import { BoardPage } from './pages/BoardPage';
+import { CalendarPage } from './pages/CalendarPage';
+import { DashboardPage } from './pages/DashboardPage';
 import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
@@ -25,6 +27,8 @@ function App() {
           <Route element={<RequireAuth />}>
             <Route element={<AppLayout />}>
               <Route index element={<BoardListPage />} />
+              <Route path="dashboard" element={<DashboardPage />} />
+              <Route path="calendar" element={<CalendarPage />} />
               <Route path="boards/:boardId" element={<BoardPage />} />
               <Route path="boards/:boardId/activities" element={<BoardActivitiesPage />} />
               <Route path="boards/:boardId/archived" element={<ArchivedCardsPage />} />

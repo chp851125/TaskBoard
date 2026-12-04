@@ -2,6 +2,7 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
+import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
 import { useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -13,6 +14,7 @@ import { EmptyState } from '../components/EmptyState';
 import { ErrorAlert } from '../components/ErrorAlert';
 import { formatDateTime } from '../components/formatDate';
 import { LoadingState } from '../components/LoadingState';
+import { PageHeader } from '../components/PageHeader';
 import { useAction } from '../hooks/useAction';
 import { useBoardId } from '../hooks/useBoardId';
 import { useResource } from '../hooks/useResource';
@@ -58,16 +60,22 @@ function ArchivedView({ boardId }: { boardId: number }) {
       {loading && <LoadingState />}
       {data && (
         <>
-          <Typography variant="h5" component="h1" sx={{ mb: 2, overflowWrap: 'anywhere' }}>
-            {data.board.name}：已封存卡片
-          </Typography>
+          <PageHeader
+            title={`${data.board.name}：已封存卡片`}
+            description={`共 ${data.cards.length} 張`}
+          />
           <ErrorAlert message={restoreError} onClose={clearError} />
           {data.cards.length === 0 ? (
             <EmptyState>沒有已封存的卡片。</EmptyState>
           ) : (
-            <List aria-label="已封存卡片">
+            <List aria-label="已封存卡片" sx={{ display: 'grid', gap: 1.5 }}>
               {data.cards.map((card) => (
-                <ListItem key={card.id} divider disableGutters sx={{ gap: 1, flexWrap: 'wrap' }}>
+                <ListItem
+                  key={card.id}
+                  component={Paper}
+                  variant="outlined"
+                  sx={{ gap: 1, flexWrap: 'wrap' }}
+                >
                   <Box sx={{ flexGrow: 1, minWidth: 0 }}>
                     <Typography sx={{ fontWeight: 600, overflowWrap: 'anywhere' }}>
                       {card.title}

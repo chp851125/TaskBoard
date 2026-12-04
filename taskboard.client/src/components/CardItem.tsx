@@ -2,12 +2,14 @@ import { Draggable } from '@hello-pangea/dnd';
 import Box from '@mui/material/Box';
 import ButtonBase from '@mui/material/ButtonBase';
 import Chip from '@mui/material/Chip';
+import Divider from '@mui/material/Divider';
 import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
 import type { CardDto, LabelDto } from '../types';
-import { PRIORITY_COLORS, PRIORITY_LABELS } from './boardConstants';
+import { PRIORITY_ACCENTS, PRIORITY_COLORS, PRIORITY_LABELS } from './boardConstants';
 import { formatDate, formatDateTime } from './formatDate';
 import { LabelChip } from './LabelChip';
+import { UserAvatar } from './UserAvatar';
 
 interface Props {
   card: CardDto;
@@ -43,7 +45,9 @@ export function CardItem({
           sx={{
             mb: 1,
             overflow: 'hidden',
-            ...(card.isOverdue && { borderColor: 'error.main', borderLeftWidth: 4 }),
+            ...(card.isOverdue && { borderColor: 'error.main' }),
+            borderLeftWidth: 5,
+            borderLeftColor: PRIORITY_ACCENTS[card.priority],
             ...(snapshot.isDragging && { boxShadow: 6 }),
           }}
         >
@@ -65,31 +69,57 @@ export function CardItem({
               '&.Mui-focusVisible': { bgcolor: 'action.focus' },
             }}
           >
-            <Typography sx={{ fontWeight: 600, mb: 1, overflowWrap: 'anywhere' }}>
-              {card.title}
-            </Typography>
-            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mb: 1 }}>
+            {labels.length > 0 && (
+              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mb: 1 }}>
+                {labels.map((label) => (
+                  <LabelChip key={label.id} label={label} />
+                ))}
+              </Box>
+            )}
+            <Typography sx={{ fontWeight: 700, overflowWrap: 'anywhere' }}>{card.title}</Typography>
+            {card.description && (
+              <Typography
+                variant="body2"
+                color="text.secondary"
+                sx={{
+                  display: '-webkit-box',
+                  WebkitLineClamp: 2,
+                  WebkitBoxOrient: 'vertical',
+                  overflow: 'hidden',
+                  overflowWrap: 'anywhere',
+                }}
+              >
+                {card.description}
+              </Typography>
+            )}
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mt: 1 }}>
               <Chip
                 size="small"
+                variant="outlined"
                 color={PRIORITY_COLORS[card.priority]}
                 label={`優先級：${PRIORITY_LABELS[card.priority]}`}
               />
-              {labels.map((label) => (
-                <LabelChip key={label.id} label={label} />
-              ))}
-            </Box>
-            <Typography variant="body2" color="text.secondary">
-              指派人：{assigneeName ?? '未指派'}
-            </Typography>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-              <Typography variant="body2" color={card.isOverdue ? 'error' : 'text.secondary'}>
-                到期日：{card.dueDate ? formatDate(card.dueDate) : '無'}
-              </Typography>
               {card.isOverdue && <Chip size="small" color="error" label="逾期" />}
             </Box>
+            <Divider sx={{ my: 1 }} />
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              <UserAvatar name={assigneeName} />
+              <Box sx={{ minWidth: 0 }}>
+                <Typography variant="body2" noWrap>
+                  {assigneeName ?? '未指派'}
+                </Typography>
+                <Typography
+                  variant="caption"
+                  color={card.isOverdue ? 'error' : 'text.secondary'}
+                  sx={{ display: 'block' }}
+                >
+                  到期日：{card.dueDate ? formatDate(card.dueDate) : '無'}
+                </Typography>
+              </Box>
+            </Box>
             {card.completedAt && (
-              <Typography variant="body2" color="text.secondary">
-                完成於：{formatDateTime(card.completedAt)}
+              <Typography variant="caption" color="success.dark" sx={{ display: 'block', mt: 0.5 }}>
+                ✓ 完成於：{formatDateTime(card.completedAt)}
               </Typography>
             )}
           </ButtonBase>

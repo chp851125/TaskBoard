@@ -1,7 +1,7 @@
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Divider from '@mui/material/Divider';
 import Drawer from '@mui/material/Drawer';
+import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
 import { useCallback, useRef, useState } from 'react';
 import { cardsApi } from '../../api/cardsApi';
@@ -13,6 +13,8 @@ import { LoadingState } from '../LoadingState';
 import { CardActivities } from './CardActivities';
 import { CardComments } from './CardComments';
 import { CardEditor, type EditorStatus } from './CardEditor';
+
+const SECTION = { p: 2, mb: 2 } as const;
 
 interface Props {
   board: BoardDetailDto;
@@ -51,7 +53,7 @@ export function CardDrawer({ board, cardId, onChanged, onClose }: Props) {
         paper: {
           role: 'dialog',
           'aria-labelledby': 'card-drawer-title',
-          sx: { width: { xs: '100%', sm: 480 } },
+          sx: { width: { xs: '100%', sm: 520 }, bgcolor: 'background.default' },
         },
       }}
     >
@@ -62,7 +64,7 @@ export function CardDrawer({ board, cardId, onChanged, onClose }: Props) {
             position: 'sticky',
             top: 0,
             zIndex: 'appBar',
-            bgcolor: 'background.paper',
+            bgcolor: 'background.default',
             display: 'flex',
             alignItems: 'center',
             gap: 1,
@@ -125,26 +127,30 @@ function CardContent({
 
   return (
     <>
-      <CardEditor
-        board={board}
-        initialCard={initialCard}
-        onChanged={onChanged}
-        onCardChange={setCard}
-        onStatusChange={onStatusChange}
-      />
-      <Divider sx={{ my: 3 }} />
-      <CardComments
-        card={card}
-        role={board.myRole}
-        onDraftChange={onCommentDraftChange}
-        onAdded={() => setAddedComments((count) => count + 1)}
-      />
-      <Divider sx={{ my: 3 }} />
-      <CardActivities
-        boardId={card.boardId}
-        cardId={card.id}
-        revision={`${card.version}:${addedComments}`}
-      />
+      <Paper variant="outlined" sx={SECTION}>
+        <CardEditor
+          board={board}
+          initialCard={initialCard}
+          onChanged={onChanged}
+          onCardChange={setCard}
+          onStatusChange={onStatusChange}
+        />
+      </Paper>
+      <Paper variant="outlined" sx={SECTION}>
+        <CardComments
+          card={card}
+          role={board.myRole}
+          onDraftChange={onCommentDraftChange}
+          onAdded={() => setAddedComments((count) => count + 1)}
+        />
+      </Paper>
+      <Paper variant="outlined" sx={SECTION}>
+        <CardActivities
+          boardId={card.boardId}
+          cardId={card.id}
+          revision={`${card.version}:${addedComments}`}
+        />
+      </Paper>
     </>
   );
 }

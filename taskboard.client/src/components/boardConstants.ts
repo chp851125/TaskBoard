@@ -24,6 +24,14 @@ export const PRIORITY_COLORS: Record<CardPriority, 'default' | 'info' | 'warning
   urgent: 'error',
 };
 
+/** 卡片左側色條。 */
+export const PRIORITY_ACCENTS: Record<CardPriority, string> = {
+  low: 'grey.400',
+  medium: 'info.main',
+  high: 'warning.main',
+  urgent: 'error.main',
+};
+
 /** 與後端 Service 的長度上限一致。 */
 export const BOARD_NAME_MAX = 50;
 export const BOARD_DESCRIPTION_MAX = 500;

@@ -1,7 +1,9 @@
 import { DragDropContext } from '@hello-pangea/dnd';
+import AvatarGroup from '@mui/material/AvatarGroup';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
+import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
 import { useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -16,6 +18,8 @@ import { CreateCardDialog } from '../components/card/CreateCardDialog';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorAlert } from '../components/ErrorAlert';
 import { LoadingState } from '../components/LoadingState';
+import { PageHeader } from '../components/PageHeader';
+import { UserAvatar } from '../components/UserAvatar';
 import { useBoardDnd } from '../hooks/useBoardDnd';
 import { useBoardId } from '../hooks/useBoardId';
 import { useCardFilter } from '../hooks/useCardFilter';
@@ -72,40 +76,37 @@ function BoardView({ boardId }: { boardId: number }) {
       {loading && <LoadingState />}
       {data && (
         <>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap', mb: 1 }}>
-            <Typography variant="h5" component="h1" sx={{ overflowWrap: 'anywhere' }}>
-              {data.board.name}
-            </Typography>
-            <Chip size="small" color="primary" label={BOARD_ROLE_LABELS[data.board.myRole]} />
-            {/* 手機寬度時操作按鈕自成一列。 */}
-            <Box
-              sx={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                gap: 1,
-                ml: { sm: 'auto' },
-                width: { xs: '100%', sm: 'auto' },
-              }}
-            >
-              <Button component={Link} to={`/boards/${boardId}/activities`}>
-                活動紀錄
-              </Button>
-              <Button component={Link} to={`/boards/${boardId}/archived`}>
-                已封存卡片
-              </Button>
-              {canManageBoard(data.board.myRole) && (
-                <Button variant="outlined" component={Link} to={`/boards/${boardId}/manage`}>
-                  看板管理
+          <PageHeader
+            title={data.board.name}
+            description={data.board.description}
+            badge={<Chip size="small" color="primary" label={BOARD_ROLE_LABELS[data.board.myRole]} />}
+            actions={
+              <>
+                <AvatarGroup
+                  max={6}
+                  sx={{ mr: 1, '& .MuiAvatar-root': { width: 32, height: 32, fontSize: 12 } }}
+                >
+                  {data.board.members.map((member) => (
+                    <UserAvatar key={member.userId} name={member.displayName} size={32} />
+                  ))}
+                </AvatarGroup>
+                <Button component={Link} to={`/boards/${boardId}/activities`}>
+                  活動紀錄
                 </Button>
-              )}
-            </Box>
-          </Box>
-          {data.board.description && (
-            <Typography color="text.secondary" sx={{ mb: 2, overflowWrap: 'anywhere' }}>
-              {data.board.description}
-            </Typography>
-          )}
-          <BoardFilterBar board={data.board} {...cardFilter} />
+                <Button component={Link} to={`/boards/${boardId}/archived`}>
+                  已封存卡片
+                </Button>
+                {canManageBoard(data.board.myRole) && (
+                  <Button variant="outlined" component={Link} to={`/boards/${boardId}/manage`}>
+                    看板管理
+                  </Button>
+                )}
+              </>
+            }
+          />
+          <Paper variant="outlined" sx={{ p: 1.5, mb: 2 }}>
+            <BoardFilterBar board={data.board} {...cardFilter} />
+          </Paper>
           {filtering && (
             <>
               <ErrorAlert message={filtered.error} onRetry={() => void filtered.reload()} />

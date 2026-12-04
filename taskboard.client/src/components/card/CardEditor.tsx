@@ -11,6 +11,7 @@ import { useAction } from '../../hooks/useAction';
 import type { BoardDetailDto, CardDto } from '../../types';
 import { ErrorAlert } from '../ErrorAlert';
 import { formatDateTime } from '../formatDate';
+import { CardDetailView } from './CardDetailView';
 import { CardFields } from './CardFields';
 import {
   changedFields,
@@ -165,20 +166,24 @@ export function CardEditor({ board, initialCard, onChanged, onCardChange, onStat
         )}
       </Box>
 
-      <Stack key={formKey} spacing={2} sx={{ pt: 1 }}>
-        <CardFields
-          board={board}
-          draft={draft}
-          errors={{ ...toCardFieldErrors(fieldErrors), ...localErrors }}
-          disabled={!editable || locked}
-          onChange={(changes) => {
-            setDraft((previous) => ({ ...previous, ...changes }));
-            setLocalErrors({});
-            setSaved(false);
-          }}
-          onDueDateIncomplete={setDueDateIncomplete}
-        />
-      </Stack>
+      {editable ? (
+        <Stack key={formKey} spacing={2} sx={{ pt: 1 }}>
+          <CardFields
+            board={board}
+            draft={draft}
+            errors={{ ...toCardFieldErrors(fieldErrors), ...localErrors }}
+            disabled={!editable || locked}
+            onChange={(changes) => {
+              setDraft((previous) => ({ ...previous, ...changes }));
+              setLocalErrors({});
+              setSaved(false);
+            }}
+            onDueDateIncomplete={setDueDateIncomplete}
+          />
+        </Stack>
+      ) : (
+        <CardDetailView board={board} card={card} />
+      )}
 
       <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
         第 {card.version} 版・更新於 {formatDateTime(card.updatedAt)}
