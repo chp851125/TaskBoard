@@ -11,6 +11,7 @@ public class SeedDataSet
     public List<BoardColumn> BoardColumns { get; set; } = [];
     public List<Card> Cards { get; set; } = [];
     public List<Label> Labels { get; set; } = [];
+    public List<Milestone> Milestones { get; set; } = [];
     public List<Comment> Comments { get; set; } = [];
     public List<ActivityLog> ActivityLogs { get; set; } = [];
 }
@@ -33,6 +34,32 @@ public static class SeedGenerator
 
     // 卡片範本：欄位索引、優先級、到期日偏移（天，null=無）、封存、指派（看板成員索引，-1=未指派）、標籤索引
     private record CardTemplate(int Col, CardPriority Priority, int? DueOffset, bool Archived, int Assignee, int[] Labels, string Title, string Detail);
+
+    // 里程碑：名稱、日期偏移（天）、所屬卡片範本索引
+    private record MilestoneTemplate(string Name, int DueOffset, int[] Cards);
+
+    // 前置任務鏈（依序前一張是後一張的前置任務）、協作者（看板成員索引，不可含主要負責人）、里程碑；皆用卡片範本索引。
+    private record ScheduleTemplate(int[][] Chains, (int Card, int[] Members)[] Collaborators, MilestoneTemplate[] Milestones);
+
+    // 順序與 BoardTemplates 相同。
+    private static readonly ScheduleTemplate[] ScheduleTemplates =
+    [
+        new([[0, 1, 2, 14], [5, 6, 7]],
+            [(2, [0, 3]), (5, [3]), (6, [0, 3]), (9, [1])],
+            [new("版本上線", 4, [2, 5, 6, 7]), new("使用文件完成", 20, [14, 15])]),
+        new([[5, 2, 3, 4]],
+            [(3, [3]), (4, [1]), (6, [3])],
+            [new("活動開跑", 5, [2, 3, 4]), new("回饋貼文發佈", -5, [8])]),
+        new([[3, 4]],
+            [(0, [0]), (6, [1])],
+            [new("辦公室整備", 12, [2, 7])]),
+        new([[2, 4]],
+            [(2, [1])],
+            [new("知識庫更新", 15, [5])]),
+        new([[4, 2, 3]],
+            [(2, [1])],
+            []),
+    ];
 
     // 留言：卡片範本索引、作者（看板成員索引，須為 Owner / Editor）、內容
     private record CommentTemplate(int Card, int Author, string Content);
@@ -182,7 +209,7 @@ public static class SeedGenerator
             .Select(i => AddUser($"member{i}", $"成員{i}", GlobalRole.Member))
             .ToList();
 
-        int boardId = 0, memberId = 0, columnId = 0, cardId = 0, labelId = 0, commentId = 0, logId = 0;
+        int boardId = 0, memberId = 0, columnId = 0, cardId = 0, labelId = 0, milestoneId = 0, commentId = 0, logId = 0;
 
         for (var b = 0; b < BoardTemplates.Length; b++)
         {
@@ -239,6 +266,7 @@ public static class SeedGenerator
                 };
                 boardCards.Add(card);
             }
+            ApplySchedule(set, ScheduleTemplates[b], board.Id, boardCards, boardMemberUsers, today, ref milestoneId);
             set.Cards.AddRange(boardCards);
 
             // 活動紀錄 + 留言
@@ -290,5 +318,38 @@ public static class SeedGenerator
         }
 
         return set;
+    }
+
+    /// <summary>補上協作者、前置任務、開始日期與里程碑。</summary>
+    private static void ApplySchedule(
+        SeedDataSet set, ScheduleTemplate schedule, int boardId, List<Card> boardCards, List<User> boardMembers,
+        DateOnly today, ref int milestoneId)
+    {
+        foreach (var (index, memberIndexes) in schedule.Collaborators)
+            boardCards[index].CollaboratorIds = memberIndexes.Select(i => boardMembers[i].Id).ToList();
+
+        foreach (var chain in schedule.Chains)
+            for (var i = 1; i < chain.Length; i++)
+                boardCards[chain[i]].PredecessorIds.Add(boardCards[chain[i - 1]].Id);
+
+        // 開始日期：到期日往前推幾天；有前置任務時排在前置任務到期的隔天（不晚於自己的到期日）。
+        for (var t = 0; t < boardCards.Count; t++)
+        {
+            var card = boardCards[t];
+            if (card.DueDate is not { } due) continue;
+            var predecessorDue = boardCards.Where(c => card.PredecessorIds.Contains(c.Id)).Max(c => c.DueDate);
+            var start = predecessorDue is { } previous ? previous.AddDays(1) : due.AddDays(-(3 + t % 5));
+            card.StartDate = start > due ? due : start;
+        }
+
+        foreach (var template in schedule.Milestones)
+        {
+            var milestone = new Milestone
+            {
+                Id = ++milestoneId, BoardId = boardId, Name = template.Name, DueDate = today.AddDays(template.DueOffset)
+            };
+            set.Milestones.Add(milestone);
+            foreach (var index in template.Cards) boardCards[index].MilestoneId = milestone.Id;
+        }
     }
 }

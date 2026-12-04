@@ -7,15 +7,19 @@
     "title": "\u6574\u7406\u820A\u6587\u4EF6",
     "description": "\u76E4\u9EDE\u5171\u7528\u8CC7\u6599\u593E\u4E2D\u904E\u671F\u7684\u898F\u683C\u6587\u4EF6\uFF0C\u6C7A\u5B9A\u4FDD\u7559\u6216\u5C01\u5B58\u3002",
     "priority": "low",
+    "startDate": "2026-11-28",
     "dueDate": "2026-12-01",
     "assigneeId": null,
+    "collaboratorIds": [],
+    "predecessorIds": [],
+    "milestoneId": null,
     "labelIds": [
       3
     ],
     "isArchived": false,
     "completedAt": null,
-    "createdAt": "2026-11-20T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "createdAt": "2026-11-20T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -26,15 +30,21 @@
     "title": "\u64B0\u5BEB\u9700\u6C42\u898F\u683C",
     "description": "\u5F59\u6574\u8A2A\u8AC7\u7D50\u679C\uFF0C\u5B8C\u6210\u4E0B\u4E00\u7248\u672C\u7684\u9700\u6C42\u898F\u683C\u521D\u7A3F\u3002",
     "priority": "medium",
+    "startDate": "2026-12-02",
     "dueDate": "2026-12-04",
     "assigneeId": 4,
+    "collaboratorIds": [],
+    "predecessorIds": [
+      1
+    ],
+    "milestoneId": null,
     "labelIds": [
       2
     ],
     "isArchived": false,
     "completedAt": null,
-    "createdAt": "2026-11-21T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "createdAt": "2026-11-21T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -45,16 +55,25 @@
     "title": "\u898F\u5283\u4E0B\u5B63\u8DEF\u7DDA\u5716",
     "description": "\u6392\u51FA\u4E0B\u5B63\u4E3B\u8981\u529F\u80FD\u7684\u512A\u5148\u9806\u5E8F\u8207\u91CC\u7A0B\u7891\u3002",
     "priority": "high",
+    "startDate": "2026-12-05",
     "dueDate": "2026-12-09",
     "assigneeId": 5,
+    "collaboratorIds": [
+      4,
+      7
+    ],
+    "predecessorIds": [
+      2
+    ],
+    "milestoneId": 1,
     "labelIds": [
       2,
       3
     ],
     "isArchived": false,
     "completedAt": null,
-    "createdAt": "2026-11-22T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "createdAt": "2026-11-22T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -65,15 +84,19 @@
     "title": "\u4FEE\u5FA9\u767B\u5165\u7570\u5E38",
     "description": "\u90E8\u5206\u4F7F\u7528\u8005\u53CD\u6620\u767B\u5165\u5F8C\u88AB\u5C0E\u56DE\u767B\u5165\u9801\uFF0C\u9700\u627E\u51FA\u91CD\u73FE\u6B65\u9A5F\u3002",
     "priority": "urgent",
+    "startDate": null,
     "dueDate": null,
     "assigneeId": null,
+    "collaboratorIds": [],
+    "predecessorIds": [],
+    "milestoneId": null,
     "labelIds": [
       1
     ],
     "isArchived": false,
     "completedAt": null,
-    "createdAt": "2026-11-23T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "createdAt": "2026-11-23T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -84,13 +107,17 @@
     "title": "\u820A\u5C08\u6848\u6E05\u7406",
     "description": "\u79FB\u9664\u5DF2\u4E0B\u7DDA\u5C08\u6848\u7559\u4E0B\u7684\u8A2D\u5B9A\u3002",
     "priority": "medium",
+    "startDate": "2026-11-17",
     "dueDate": "2026-11-24",
     "assigneeId": null,
+    "collaboratorIds": [],
+    "predecessorIds": [],
+    "milestoneId": null,
     "labelIds": [],
     "isArchived": true,
     "completedAt": null,
-    "createdAt": "2026-11-24T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "createdAt": "2026-11-24T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -101,15 +128,21 @@
     "title": "\u4FEE\u6B63\u5831\u8868\u932F\u8AA4",
     "description": "\u6708\u5831\u8868\u7684\u5408\u8A08\u6B04\u4F4D\u5728\u8DE8\u6708\u6642\u8A08\u7B97\u932F\u8AA4\u3002",
     "priority": "high",
+    "startDate": "2026-11-29",
     "dueDate": "2026-12-02",
     "assigneeId": 4,
+    "collaboratorIds": [
+      7
+    ],
+    "predecessorIds": [],
+    "milestoneId": 1,
     "labelIds": [
       1
     ],
     "isArchived": false,
     "completedAt": null,
-    "createdAt": "2026-11-20T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "createdAt": "2026-11-20T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -120,15 +153,24 @@
     "title": "\u5BA2\u6236\u5C55\u793A\u6E96\u5099",
     "description": "\u6E96\u5099\u5C55\u793A\u74B0\u5883\u3001\u793A\u7BC4\u8CC7\u6599\u8207\u7C21\u5831\u6D41\u7A0B\u3002",
     "priority": "urgent",
+    "startDate": "2026-12-03",
     "dueDate": "2026-12-04",
     "assigneeId": 5,
+    "collaboratorIds": [
+      4,
+      7
+    ],
+    "predecessorIds": [
+      6
+    ],
+    "milestoneId": 1,
     "labelIds": [
       2
     ],
     "isArchived": false,
     "completedAt": null,
-    "createdAt": "2026-11-21T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "createdAt": "2026-11-21T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -139,13 +181,19 @@
     "title": "\u6574\u5408\u5916\u90E8\u901A\u77E5",
     "description": "\u8A2D\u8A08\u901A\u77E5\u4E8B\u4EF6\u6E05\u55AE\u8207\u767C\u9001\u6642\u6A5F\u3002",
     "priority": "medium",
+    "startDate": "2026-12-05",
     "dueDate": "2026-12-07",
     "assigneeId": 7,
+    "collaboratorIds": [],
+    "predecessorIds": [
+      7
+    ],
+    "milestoneId": 1,
     "labelIds": [],
     "isArchived": false,
     "completedAt": null,
-    "createdAt": "2026-11-22T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "createdAt": "2026-11-22T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -156,15 +204,19 @@
     "title": "\u820A\u7248\u4ECB\u9762\u8ABF\u6574",
     "description": "\u820A\u7248\u756B\u9762\u7684\u5C0F\u5E45\u4FEE\u6B63\uFF0C\u5DF2\u6539\u7531\u65B0\u7248\u8655\u7406\u3002",
     "priority": "low",
+    "startDate": null,
     "dueDate": null,
     "assigneeId": 4,
+    "collaboratorIds": [],
+    "predecessorIds": [],
+    "milestoneId": null,
     "labelIds": [
       3
     ],
     "isArchived": true,
     "completedAt": null,
-    "createdAt": "2026-11-23T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "createdAt": "2026-11-23T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -175,15 +227,21 @@
     "title": "\u5BE9\u67E5\u8A2D\u8A08\u7A3F",
     "description": "\u78BA\u8A8D\u65B0\u7248\u770B\u677F\u756B\u9762\u7684\u4E92\u52D5\u8207\u7248\u9762\u3002",
     "priority": "medium",
+    "startDate": "2026-12-07",
     "dueDate": "2026-12-14",
     "assigneeId": 7,
+    "collaboratorIds": [
+      5
+    ],
+    "predecessorIds": [],
+    "milestoneId": null,
     "labelIds": [
       2
     ],
     "isArchived": false,
     "completedAt": null,
-    "createdAt": "2026-11-24T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "createdAt": "2026-11-24T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -194,13 +252,17 @@
     "title": "\u78BA\u8A8D\u6E2C\u8A66\u8A08\u756B",
     "description": "\u5217\u51FA\u672C\u6B21\u7248\u672C\u9700\u8981\u56DE\u6B78\u6E2C\u8A66\u7684\u7BC4\u570D\u3002",
     "priority": "low",
+    "startDate": null,
     "dueDate": null,
     "assigneeId": null,
+    "collaboratorIds": [],
+    "predecessorIds": [],
+    "milestoneId": null,
     "labelIds": [],
     "isArchived": false,
     "completedAt": null,
-    "createdAt": "2026-11-20T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "createdAt": "2026-11-20T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -211,15 +273,19 @@
     "title": "\u4E0A\u7DDA\u524D\u6AA2\u67E5\u8868",
     "description": "\u90E8\u7F72\u524D\u7684\u8A2D\u5B9A\u3001\u5099\u4EFD\u8207\u56DE\u5FA9\u6B65\u9A5F\u78BA\u8A8D\u3002",
     "priority": "high",
+    "startDate": "2026-11-26",
     "dueDate": "2026-11-30",
     "assigneeId": 5,
+    "collaboratorIds": [],
+    "predecessorIds": [],
+    "milestoneId": null,
     "labelIds": [
       1
     ],
     "isArchived": false,
-    "completedAt": "2026-11-28T03:09:49.3129063Z",
-    "createdAt": "2026-11-21T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "completedAt": "2026-11-28T03:39:34.0555832Z",
+    "createdAt": "2026-11-21T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -230,15 +296,19 @@
     "title": "\u66F4\u65B0\u90E8\u7F72\u8AAA\u660E",
     "description": "\u88DC\u4E0A\u65B0\u74B0\u5883\u7684\u90E8\u7F72\u6B65\u9A5F\u3002",
     "priority": "low",
+    "startDate": "2026-12-01",
     "dueDate": "2026-12-06",
     "assigneeId": null,
+    "collaboratorIds": [],
+    "predecessorIds": [],
+    "milestoneId": null,
     "labelIds": [
       3
     ],
     "isArchived": false,
-    "completedAt": "2026-12-03T03:09:49.3129063Z",
-    "createdAt": "2026-11-22T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "completedAt": "2026-12-03T03:39:34.0555832Z",
+    "createdAt": "2026-11-22T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -249,13 +319,17 @@
     "title": "\u5E74\u5EA6\u56DE\u9867\u6574\u7406",
     "description": "\u6574\u7406\u5E74\u5EA6\u958B\u767C\u6210\u679C\u3002",
     "priority": "medium",
+    "startDate": null,
     "dueDate": null,
     "assigneeId": 4,
+    "collaboratorIds": [],
+    "predecessorIds": [],
+    "milestoneId": null,
     "labelIds": [],
     "isArchived": true,
-    "completedAt": "2026-12-02T03:09:49.3129063Z",
-    "createdAt": "2026-11-23T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "completedAt": "2026-12-02T03:39:34.0555832Z",
+    "createdAt": "2026-11-23T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -266,15 +340,21 @@
     "title": "\u532F\u51FA\u529F\u80FD\u8A2D\u8A08",
     "description": "\u652F\u63F4\u5C07\u770B\u677F\u5361\u7247\u532F\u51FA\u6210\u8A66\u7B97\u8868\u3002",
     "priority": "high",
+    "startDate": "2026-12-10",
     "dueDate": "2026-12-16",
     "assigneeId": 7,
+    "collaboratorIds": [],
+    "predecessorIds": [
+      3
+    ],
+    "milestoneId": 2,
     "labelIds": [
       2
     ],
     "isArchived": false,
     "completedAt": null,
-    "createdAt": "2026-11-24T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "createdAt": "2026-11-24T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -285,15 +365,19 @@
     "title": "\u64B0\u5BEB\u4F7F\u7528\u624B\u518A",
     "description": "\u7D66\u65B0\u9032\u540C\u4EC1\u7684\u64CD\u4F5C\u8AAA\u660E\u3002",
     "priority": "medium",
+    "startDate": "2026-12-19",
     "dueDate": "2026-12-22",
     "assigneeId": 6,
+    "collaboratorIds": [],
+    "predecessorIds": [],
+    "milestoneId": 2,
     "labelIds": [
       3
     ],
     "isArchived": false,
     "completedAt": null,
-    "createdAt": "2026-11-20T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "createdAt": "2026-11-20T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -304,15 +388,19 @@
     "title": "\u793E\u7FA4\u8CBC\u6587\u884C\u4E8B\u66C6",
     "description": "\u6392\u5B9A\u4E0B\u500B\u6708\u6BCF\u9031\u7684\u8CBC\u6587\u4E3B\u984C\u3002",
     "priority": "medium",
+    "startDate": "2026-12-08",
     "dueDate": "2026-12-11",
     "assigneeId": 8,
+    "collaboratorIds": [],
+    "predecessorIds": [],
+    "milestoneId": null,
     "labelIds": [
       4
     ],
     "isArchived": false,
     "completedAt": null,
-    "createdAt": "2026-11-20T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "createdAt": "2026-11-20T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -323,15 +411,19 @@
     "title": "\u6625\u5B63\u8B1B\u5EA7\u69CB\u60F3",
     "description": "\u6536\u96C6\u8B1B\u5EA7\u4E3B\u984C\u8207\u53EF\u9080\u8ACB\u7684\u8B1B\u8005\u3002",
     "priority": "low",
+    "startDate": "2026-12-21",
     "dueDate": "2026-12-25",
     "assigneeId": null,
+    "collaboratorIds": [],
+    "predecessorIds": [],
+    "milestoneId": null,
     "labelIds": [
       6
     ],
     "isArchived": false,
     "completedAt": null,
-    "createdAt": "2026-11-21T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "createdAt": "2026-11-21T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -342,15 +434,21 @@
     "title": "\u5EE3\u544A\u9810\u7B97\u8A66\u7B97",
     "description": "\u6BD4\u8F03\u4E09\u7A2E\u6295\u653E\u7D44\u5408\u7684\u9810\u4F30\u6210\u6548\u3002",
     "priority": "high",
+    "startDate": "2026-11-29",
     "dueDate": "2026-12-03",
     "assigneeId": 6,
+    "collaboratorIds": [],
+    "predecessorIds": [
+      22
+    ],
+    "milestoneId": 3,
     "labelIds": [
       5
     ],
     "isArchived": false,
     "completedAt": null,
-    "createdAt": "2026-11-22T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "createdAt": "2026-11-22T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -361,15 +459,23 @@
     "title": "\u4E3B\u8996\u89BA\u8A2D\u8A08",
     "description": "\u5B8C\u6210\u6D3B\u52D5\u4E3B\u8996\u89BA\u8207\u5404\u5C3A\u5BF8\u5EF6\u4F38\u3002",
     "priority": "urgent",
+    "startDate": "2026-12-04",
     "dueDate": "2026-12-05",
     "assigneeId": 6,
+    "collaboratorIds": [
+      8
+    ],
+    "predecessorIds": [
+      19
+    ],
+    "milestoneId": 3,
     "labelIds": [
       5
     ],
     "isArchived": false,
     "completedAt": null,
-    "createdAt": "2026-11-23T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "createdAt": "2026-11-23T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -380,15 +486,23 @@
     "title": "\u5831\u540D\u9801\u6587\u6848",
     "description": "\u64B0\u5BEB\u6D3B\u52D5\u5831\u540D\u9801\u7684\u6A19\u984C\u8207\u8AAA\u660E\u3002",
     "priority": "high",
+    "startDate": "2026-12-06",
     "dueDate": "2026-12-08",
     "assigneeId": 8,
+    "collaboratorIds": [
+      6
+    ],
+    "predecessorIds": [
+      20
+    ],
+    "milestoneId": 3,
     "labelIds": [
       6
     ],
     "isArchived": false,
     "completedAt": null,
-    "createdAt": "2026-11-24T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "createdAt": "2026-11-24T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -399,15 +513,19 @@
     "title": "\u77ED\u5F71\u97F3\u8173\u672C",
     "description": "\u4E09\u652F\u4E09\u5341\u79D2\u77ED\u5F71\u97F3\u7684\u8173\u672C\u3002",
     "priority": "medium",
+    "startDate": "2026-11-25",
     "dueDate": "2026-11-28",
     "assigneeId": 5,
+    "collaboratorIds": [],
+    "predecessorIds": [],
+    "milestoneId": null,
     "labelIds": [
       4
     ],
     "isArchived": false,
     "completedAt": null,
-    "createdAt": "2026-11-20T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "createdAt": "2026-11-20T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -418,15 +536,21 @@
     "title": "\u65B0\u805E\u7A3F\u5B9A\u7A3F",
     "description": "\u7B49\u5F85\u4E3B\u7BA1\u78BA\u8A8D\u6700\u5F8C\u7248\u672C\u3002",
     "priority": "high",
+    "startDate": "2026-11-30",
     "dueDate": "2026-12-04",
     "assigneeId": 6,
+    "collaboratorIds": [
+      8
+    ],
+    "predecessorIds": [],
+    "milestoneId": null,
     "labelIds": [
       5
     ],
     "isArchived": false,
     "completedAt": null,
-    "createdAt": "2026-11-21T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "createdAt": "2026-11-21T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -437,15 +561,19 @@
     "title": "\u8D08\u54C1\u63A1\u8CFC\u78BA\u8A8D",
     "description": "\u78BA\u8A8D\u6578\u91CF\u3001\u4EA4\u671F\u8207\u8CBB\u7528\u3002",
     "priority": "medium",
+    "startDate": "2026-12-05",
     "dueDate": "2026-12-10",
     "assigneeId": 8,
+    "collaboratorIds": [],
+    "predecessorIds": [],
+    "milestoneId": null,
     "labelIds": [
       6
     ],
     "isArchived": false,
     "completedAt": null,
-    "createdAt": "2026-11-22T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "createdAt": "2026-11-22T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -456,15 +584,19 @@
     "title": "\u5E74\u672B\u56DE\u994B\u8CBC\u6587",
     "description": "\u5E74\u672B\u56DE\u994B\u6D3B\u52D5\u7684\u516C\u544A\u8CBC\u6587\u3002",
     "priority": "medium",
+    "startDate": "2026-11-20",
     "dueDate": "2026-11-26",
     "assigneeId": 8,
+    "collaboratorIds": [],
+    "predecessorIds": [],
+    "milestoneId": 4,
     "labelIds": [
       4
     ],
     "isArchived": false,
-    "completedAt": "2026-12-01T02:09:49.3129063Z",
-    "createdAt": "2026-11-23T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "completedAt": "2026-12-01T02:39:34.0555832Z",
+    "createdAt": "2026-11-23T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -475,15 +607,19 @@
     "title": "\u4E0A\u5B63\u6210\u6548\u5831\u544A",
     "description": "\u5F59\u6574\u4E0A\u5B63\u6D3B\u52D5\u7684\u89F8\u53CA\u8207\u5831\u540D\u6578\u5B57\u3002",
     "priority": "low",
+    "startDate": "2026-11-22",
     "dueDate": "2026-11-29",
     "assigneeId": 6,
+    "collaboratorIds": [],
+    "predecessorIds": [],
+    "milestoneId": null,
     "labelIds": [
       6
     ],
     "isArchived": false,
-    "completedAt": "2026-11-30T02:09:49.3129063Z",
-    "createdAt": "2026-11-24T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "completedAt": "2026-11-30T02:39:34.0555832Z",
+    "createdAt": "2026-11-24T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -494,13 +630,17 @@
     "title": "\u820A\u7248\u578B\u9304\u4E0B\u67B6",
     "description": "\u79FB\u9664\u904E\u671F\u7684\u7522\u54C1\u578B\u9304\u9023\u7D50\u3002",
     "priority": "low",
+    "startDate": null,
     "dueDate": null,
     "assigneeId": null,
+    "collaboratorIds": [],
+    "predecessorIds": [],
+    "milestoneId": null,
     "labelIds": [],
     "isArchived": true,
-    "completedAt": "2026-11-29T02:09:49.3129063Z",
-    "createdAt": "2026-11-20T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "completedAt": "2026-11-29T02:39:34.0555832Z",
+    "createdAt": "2026-11-20T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -511,15 +651,21 @@
     "title": "\u7C21\u5316\u8ACB\u6B3E\u6D41\u7A0B",
     "description": "\u6E1B\u5C11\u7D19\u672C\u7C3D\u6838\u95DC\u5361\u3002",
     "priority": "medium",
+    "startDate": "2026-12-03",
     "dueDate": "2026-12-06",
     "assigneeId": 4,
+    "collaboratorIds": [
+      6
+    ],
+    "predecessorIds": [],
+    "milestoneId": null,
     "labelIds": [
       8
     ],
     "isArchived": false,
     "completedAt": null,
-    "createdAt": "2026-11-20T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "createdAt": "2026-11-20T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -530,15 +676,19 @@
     "title": "\u6703\u8B70\u5BA4\u8A2D\u5099\u76E4\u9EDE",
     "description": "\u6E05\u9EDE\u6295\u5F71\u6A5F\u3001\u7DDA\u6750\u8207\u9059\u63A7\u5668\u3002",
     "priority": "low",
+    "startDate": null,
     "dueDate": null,
     "assigneeId": null,
+    "collaboratorIds": [],
+    "predecessorIds": [],
+    "milestoneId": null,
     "labelIds": [
       9
     ],
     "isArchived": false,
     "completedAt": null,
-    "createdAt": "2026-11-21T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "createdAt": "2026-11-21T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -549,15 +699,19 @@
     "title": "\u8FA6\u516C\u6905\u63A1\u8CFC",
     "description": "\u5F59\u6574\u5404\u90E8\u9580\u9700\u6C42\u4E26\u8A62\u50F9\u3002",
     "priority": "high",
+    "startDate": "2026-12-08",
     "dueDate": "2026-12-13",
     "assigneeId": 6,
+    "collaboratorIds": [],
+    "predecessorIds": [],
+    "milestoneId": 5,
     "labelIds": [
       7
     ],
     "isArchived": false,
     "completedAt": null,
-    "createdAt": "2026-11-22T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "createdAt": "2026-11-22T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -568,15 +722,19 @@
     "title": "\u7DB2\u8DEF\u4EA4\u63DB\u5668\u6C70\u63DB",
     "description": "\u4E09\u6A13\u4EA4\u63DB\u5668\u7D93\u5E38\u65B7\u7DDA\u3002",
     "priority": "urgent",
+    "startDate": "2026-11-25",
     "dueDate": "2026-12-01",
     "assigneeId": 4,
+    "collaboratorIds": [],
+    "predecessorIds": [],
+    "milestoneId": null,
     "labelIds": [
       9
     ],
     "isArchived": false,
     "completedAt": null,
-    "createdAt": "2026-11-23T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "createdAt": "2026-11-23T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -587,15 +745,21 @@
     "title": "\u65B0\u4EBA\u5230\u8077\u6E05\u55AE",
     "description": "\u6574\u7406\u5E33\u865F\u3001\u8A2D\u5099\u8207\u6559\u80B2\u8A13\u7DF4\u9805\u76EE\u3002",
     "priority": "medium",
+    "startDate": "2026-12-02",
     "dueDate": "2026-12-09",
     "assigneeId": 6,
+    "collaboratorIds": [],
+    "predecessorIds": [
+      31
+    ],
+    "milestoneId": null,
     "labelIds": [
       8
     ],
     "isArchived": false,
     "completedAt": null,
-    "createdAt": "2026-11-24T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "createdAt": "2026-11-24T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -606,15 +770,19 @@
     "title": "\u6587\u5177\u5E74\u5EA6\u5408\u7D04",
     "description": "\u6BD4\u8F03\u4F9B\u61C9\u5546\u5831\u50F9\u3002",
     "priority": "medium",
+    "startDate": "2026-12-16",
     "dueDate": "2026-12-19",
     "assigneeId": null,
+    "collaboratorIds": [],
+    "predecessorIds": [],
+    "milestoneId": null,
     "labelIds": [
       7
     ],
     "isArchived": false,
     "completedAt": null,
-    "createdAt": "2026-11-20T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "createdAt": "2026-11-20T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -625,15 +793,21 @@
     "title": "\u6D88\u9632\u6F14\u7DF4\u898F\u5283",
     "description": "\u78BA\u8A8D\u65E5\u671F\u8207\u758F\u6563\u8DEF\u7DDA\u3002",
     "priority": "high",
+    "startDate": "2026-12-01",
     "dueDate": "2026-12-05",
     "assigneeId": 6,
+    "collaboratorIds": [
+      4
+    ],
+    "predecessorIds": [],
+    "milestoneId": null,
     "labelIds": [
       8
     ],
     "isArchived": false,
     "completedAt": null,
-    "createdAt": "2026-11-21T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "createdAt": "2026-11-21T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -644,15 +818,19 @@
     "title": "\u5370\u8868\u6A5F\u7DAD\u4FEE",
     "description": "\u66F4\u63DB\u6EFE\u8F2A\u4E26\u6E2C\u8A66\u3002",
     "priority": "low",
+    "startDate": "2026-11-17",
     "dueDate": "2026-11-22",
     "assigneeId": 4,
+    "collaboratorIds": [],
+    "predecessorIds": [],
+    "milestoneId": 5,
     "labelIds": [
       9
     ],
     "isArchived": false,
-    "completedAt": "2026-12-02T01:09:49.3129063Z",
-    "createdAt": "2026-11-22T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "completedAt": "2026-12-02T01:39:34.0555832Z",
+    "createdAt": "2026-11-22T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -663,15 +841,19 @@
     "title": "\u9580\u7981\u540D\u55AE\u66F4\u65B0",
     "description": "\u79FB\u9664\u96E2\u8077\u4EBA\u54E1\u7684\u9580\u7981\u6B0A\u9650\u3002",
     "priority": "medium",
+    "startDate": "2026-11-26",
     "dueDate": "2026-12-02",
     "assigneeId": 6,
+    "collaboratorIds": [],
+    "predecessorIds": [],
+    "milestoneId": null,
     "labelIds": [
       8
     ],
     "isArchived": false,
-    "completedAt": "2026-12-01T01:09:49.3129063Z",
-    "createdAt": "2026-11-23T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "completedAt": "2026-12-01T01:39:34.0555832Z",
+    "createdAt": "2026-11-23T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -682,15 +864,19 @@
     "title": "\u4ED8\u6B3E\u9801\u9762\u7121\u6CD5\u958B\u555F",
     "description": "\u5BA2\u6236\u56DE\u5831\u4ED8\u6B3E\u9801\u9762\u7A7A\u767D\u3002",
     "priority": "urgent",
+    "startDate": "2026-12-01",
     "dueDate": "2026-12-04",
     "assigneeId": null,
+    "collaboratorIds": [],
+    "predecessorIds": [],
+    "milestoneId": null,
     "labelIds": [
       10
     ],
     "isArchived": false,
     "completedAt": null,
-    "createdAt": "2026-11-20T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "createdAt": "2026-11-20T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -701,15 +887,19 @@
     "title": "\u767C\u7968\u62AC\u982D\u4FEE\u6539",
     "description": "\u5BA2\u6236\u9700\u8981\u66F4\u63DB\u767C\u7968\u62AC\u982D\u3002",
     "priority": "medium",
+    "startDate": "2026-12-03",
     "dueDate": "2026-12-07",
     "assigneeId": 8,
+    "collaboratorIds": [],
+    "predecessorIds": [],
+    "milestoneId": null,
     "labelIds": [
       11
     ],
     "isArchived": false,
     "completedAt": null,
-    "createdAt": "2026-11-21T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "createdAt": "2026-11-21T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -720,15 +910,21 @@
     "title": "\u51FA\u8CA8\u5EF6\u9072\u8AAA\u660E",
     "description": "\u6574\u7406\u5EF6\u9072\u539F\u56E0\u4E26\u56DE\u8986\u5BA2\u6236\u3002",
     "priority": "high",
+    "startDate": "2026-11-28",
     "dueDate": "2026-12-03",
     "assigneeId": 7,
+    "collaboratorIds": [
+      8
+    ],
+    "predecessorIds": [],
+    "milestoneId": null,
     "labelIds": [
       10
     ],
     "isArchived": false,
     "completedAt": null,
-    "createdAt": "2026-11-22T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "createdAt": "2026-11-22T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -739,15 +935,19 @@
     "title": "\u5E33\u865F\u5408\u4F75\u7533\u8ACB",
     "description": "\u5BA2\u6236\u6709\u5169\u7D44\u5E33\u865F\u9700\u8981\u5408\u4F75\u3002",
     "priority": "medium",
+    "startDate": "2026-11-30",
     "dueDate": "2026-12-06",
     "assigneeId": 8,
+    "collaboratorIds": [],
+    "predecessorIds": [],
+    "milestoneId": null,
     "labelIds": [
       11
     ],
     "isArchived": false,
     "completedAt": null,
-    "createdAt": "2026-11-23T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "createdAt": "2026-11-23T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -758,15 +958,21 @@
     "title": "\u9000\u6B3E\u9032\u5EA6\u8FFD\u8E64",
     "description": "\u78BA\u8A8D\u8CA1\u52D9\u7AEF\u7684\u9000\u6B3E\u72C0\u614B\u3002",
     "priority": "high",
+    "startDate": "2026-12-04",
     "dueDate": "2026-12-08",
     "assigneeId": 7,
+    "collaboratorIds": [],
+    "predecessorIds": [
+      39
+    ],
+    "milestoneId": null,
     "labelIds": [
       10
     ],
     "isArchived": false,
     "completedAt": null,
-    "createdAt": "2026-11-24T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "createdAt": "2026-11-24T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -777,15 +983,19 @@
     "title": "\u5E38\u898B\u554F\u984C\u6539\u5BEB",
     "description": "\u66F4\u65B0\u6700\u5E38\u88AB\u8A62\u554F\u7684\u5341\u500B\u554F\u984C\u3002",
     "priority": "low",
+    "startDate": "2026-12-09",
     "dueDate": "2026-12-12",
     "assigneeId": 8,
+    "collaboratorIds": [],
+    "predecessorIds": [],
+    "milestoneId": 6,
     "labelIds": [
       12
     ],
     "isArchived": false,
     "completedAt": null,
-    "createdAt": "2026-11-20T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "createdAt": "2026-11-20T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -796,15 +1006,19 @@
     "title": "\u88DC\u5BC4\u914D\u4EF6\u78BA\u8A8D",
     "description": "\u7B49\u5F85\u5BA2\u6236\u56DE\u8986\u6536\u4EF6\u5730\u5740\u3002",
     "priority": "medium",
+    "startDate": "2026-11-23",
     "dueDate": "2026-11-27",
     "assigneeId": 7,
+    "collaboratorIds": [],
+    "predecessorIds": [],
+    "milestoneId": null,
     "labelIds": [
       11
     ],
     "isArchived": false,
     "completedAt": null,
-    "createdAt": "2026-11-21T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "createdAt": "2026-11-21T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -815,15 +1029,19 @@
     "title": "\u5BC6\u78BC\u91CD\u8A2D\u6559\u5B78",
     "description": "\u65B0\u589E\u5716\u6587\u6559\u5B78\u3002",
     "priority": "low",
+    "startDate": "2026-11-20",
     "dueDate": "2026-11-25",
     "assigneeId": 8,
+    "collaboratorIds": [],
+    "predecessorIds": [],
+    "milestoneId": null,
     "labelIds": [
       12
     ],
     "isArchived": false,
-    "completedAt": "2026-12-02T00:09:49.3129063Z",
-    "createdAt": "2026-11-22T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "completedAt": "2026-12-02T00:39:34.0555832Z",
+    "createdAt": "2026-11-22T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -834,15 +1052,19 @@
     "title": "\u91CD\u8907\u6263\u6B3E\u8655\u7406",
     "description": "\u5DF2\u5B8C\u6210\u9000\u6B3E\u4E26\u901A\u77E5\u5BA2\u6236\u3002",
     "priority": "high",
+    "startDate": "2026-11-25",
     "dueDate": "2026-12-01",
     "assigneeId": 7,
+    "collaboratorIds": [],
+    "predecessorIds": [],
+    "milestoneId": null,
     "labelIds": [
       10
     ],
     "isArchived": false,
-    "completedAt": "2026-12-01T00:09:49.3129063Z",
-    "createdAt": "2026-11-23T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "completedAt": "2026-12-01T00:39:34.0555832Z",
+    "createdAt": "2026-11-23T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -853,15 +1075,19 @@
     "title": "\u5F8C\u7AEF\u5DE5\u7A0B\u5E2B\u5C65\u6B77",
     "description": "\u672C\u9031\u6536\u5230\u7684\u5C65\u6B77\u521D\u6B65\u7BE9\u9078\u3002",
     "priority": "medium",
+    "startDate": "2026-12-07",
     "dueDate": "2026-12-10",
     "assigneeId": 7,
+    "collaboratorIds": [],
+    "predecessorIds": [],
+    "milestoneId": null,
     "labelIds": [
       13
     ],
     "isArchived": false,
     "completedAt": null,
-    "createdAt": "2026-11-20T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "createdAt": "2026-11-20T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -872,15 +1098,19 @@
     "title": "\u884C\u653F\u52A9\u7406\u8077\u7F3A\u516C\u544A",
     "description": "\u64B0\u5BEB\u8077\u7F3A\u5167\u5BB9\u4E26\u520A\u767B\u3002",
     "priority": "low",
+    "startDate": "2026-12-14",
     "dueDate": "2026-12-18",
     "assigneeId": null,
+    "collaboratorIds": [],
+    "predecessorIds": [],
+    "milestoneId": null,
     "labelIds": [
       15
     ],
     "isArchived": false,
     "completedAt": null,
-    "createdAt": "2026-11-21T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "createdAt": "2026-11-21T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -891,15 +1121,23 @@
     "title": "\u8A2D\u8A08\u5E2B\u4E8C\u9762\u5B89\u6392",
     "description": "\u5354\u8ABF\u4E3B\u7BA1\u8207\u61C9\u5FB5\u8005\u6642\u9593\u3002",
     "priority": "high",
+    "startDate": "2026-12-03",
     "dueDate": "2026-12-05",
     "assigneeId": 8,
+    "collaboratorIds": [
+      7
+    ],
+    "predecessorIds": [
+      50
+    ],
+    "milestoneId": null,
     "labelIds": [
       14
     ],
     "isArchived": false,
     "completedAt": null,
-    "createdAt": "2026-11-22T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "createdAt": "2026-11-22T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -910,15 +1148,21 @@
     "title": "\u5BE6\u7FD2\u751F\u9762\u8A66",
     "description": "\u4E09\u4F4D\u5BE6\u7FD2\u751F\u7684\u9762\u8A66\u6392\u7A0B\u3002",
     "priority": "medium",
+    "startDate": "2026-12-06",
     "dueDate": "2026-12-12",
     "assigneeId": 7,
+    "collaboratorIds": [],
+    "predecessorIds": [
+      48
+    ],
+    "milestoneId": null,
     "labelIds": [
       13
     ],
     "isArchived": false,
     "completedAt": null,
-    "createdAt": "2026-11-23T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "createdAt": "2026-11-23T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -929,15 +1173,19 @@
     "title": "\u85AA\u8CC7\u689D\u4EF6\u78BA\u8A8D",
     "description": "\u8207\u7528\u4EBA\u4E3B\u7BA1\u78BA\u8A8D\u6838\u85AA\u7BC4\u570D\u3002",
     "priority": "high",
+    "startDate": "2026-11-25",
     "dueDate": "2026-12-02",
     "assigneeId": 8,
+    "collaboratorIds": [],
+    "predecessorIds": [],
+    "milestoneId": null,
     "labelIds": [
       13
     ],
     "isArchived": false,
     "completedAt": null,
-    "createdAt": "2026-11-24T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "createdAt": "2026-11-24T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   },
   {
@@ -948,15 +1196,19 @@
     "title": "\u5230\u8077\u6587\u4EF6\u6B78\u6A94",
     "description": "\u6536\u9F4A\u4E26\u6B78\u6A94\u5230\u8077\u6587\u4EF6\u3002",
     "priority": "low",
+    "startDate": "2026-11-25",
     "dueDate": "2026-11-28",
     "assigneeId": 7,
+    "collaboratorIds": [],
+    "predecessorIds": [],
+    "milestoneId": null,
     "labelIds": [
       15
     ],
     "isArchived": false,
-    "completedAt": "2026-11-27T23:09:49.3129063Z",
-    "createdAt": "2026-11-20T03:09:49.3129063Z",
-    "updatedAt": "2026-12-03T03:09:49.3129063Z",
+    "completedAt": "2026-11-27T23:39:34.0555832Z",
+    "createdAt": "2026-11-20T03:39:34.0555832Z",
+    "updatedAt": "2026-12-03T03:39:34.0555832Z",
     "version": 1
   }
 ]

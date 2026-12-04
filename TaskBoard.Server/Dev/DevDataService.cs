@@ -22,6 +22,7 @@ public class DevDataService(IHostEnvironment env)
         WriteSeed(seedDir, set.BoardColumns);
         WriteSeed(seedDir, set.Cards);
         WriteSeed(seedDir, set.Labels);
+        WriteSeed(seedDir, set.Milestones);
         WriteSeed(seedDir, set.Comments);
         WriteSeed(seedDir, set.ActivityLogs);
 
@@ -30,6 +31,7 @@ public class DevDataService(IHostEnvironment env)
         {
             Users = Read<User>(seedDir), Boards = Read<Board>(seedDir), BoardMembers = Read<BoardMember>(seedDir),
             BoardColumns = Read<BoardColumn>(seedDir), Cards = Read<Card>(seedDir), Labels = Read<Label>(seedDir),
+            Milestones = Read<Milestone>(seedDir),
             Comments = Read<Comment>(seedDir), ActivityLogs = Read<ActivityLog>(seedDir)
         };
         report = SeedVerifier.Verify(reloaded);
@@ -41,6 +43,7 @@ public class DevDataService(IHostEnvironment env)
         JsonFileRepository<BoardColumn>.OverwriteAppData(env.ContentRootPath, reloaded.BoardColumns);
         JsonFileRepository<Card>.OverwriteAppData(env.ContentRootPath, reloaded.Cards);
         JsonFileRepository<Label>.OverwriteAppData(env.ContentRootPath, reloaded.Labels);
+        JsonFileRepository<Milestone>.OverwriteAppData(env.ContentRootPath, reloaded.Milestones);
         JsonFileRepository<Comment>.OverwriteAppData(env.ContentRootPath, reloaded.Comments);
         JsonFileRepository<ActivityLog>.OverwriteAppData(env.ContentRootPath, reloaded.ActivityLogs);
         return report;

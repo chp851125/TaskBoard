@@ -1,4 +1,5 @@
 using TaskBoard.Server.Models;
+using TaskBoard.Server.Services;
 
 namespace TaskBoard.Server.Dev;
 
@@ -29,7 +30,7 @@ public static class SeedVerifier
         // 唯一 Id
         Add("Id 唯一", new[] { d.Users.Select(x => x.Id), d.Boards.Select(x => x.Id), d.BoardMembers.Select(x => x.Id),
             d.BoardColumns.Select(x => x.Id), d.Cards.Select(x => x.Id), d.Labels.Select(x => x.Id),
-            d.Comments.Select(x => x.Id), d.ActivityLogs.Select(x => x.Id) }
+            d.Comments.Select(x => x.Id), d.ActivityLogs.Select(x => x.Id), d.Milestones.Select(x => x.Id) }
             .All(ids => ids.Distinct().Count() == ids.Count()), "有重複的 Id");
 
         // 外鍵
@@ -44,6 +45,10 @@ public static class SeedVerifier
         Fk("Card.AssigneeId", d.Cards.Where(x => x.AssigneeId is not null).Select(x => x.AssigneeId!.Value), userIds);
         Fk("Card.LabelIds", d.Cards.SelectMany(x => x.LabelIds), d.Labels.Select(x => x.Id));
         Fk("Label.BoardId", d.Labels.Select(x => x.BoardId), boardIds);
+        Fk("Milestone.BoardId", d.Milestones.Select(x => x.BoardId), boardIds);
+        Fk("Card.CollaboratorIds", d.Cards.SelectMany(x => x.CollaboratorIds), userIds);
+        Fk("Card.PredecessorIds", d.Cards.SelectMany(x => x.PredecessorIds), cardIds);
+        Fk("Card.MilestoneId", d.Cards.Where(x => x.MilestoneId is not null).Select(x => x.MilestoneId!.Value), d.Milestones.Select(x => x.Id));
         Fk("Comment.CardId", d.Comments.Select(x => x.CardId), cardIds);
         Fk("Comment.AuthorId", d.Comments.Select(x => x.AuthorId), userIds);
         Fk("ActivityLog.BoardId", d.ActivityLogs.Select(x => x.BoardId), boardIds);
@@ -61,6 +66,19 @@ public static class SeedVerifier
         // 指派人都是該看板成員（B4）
         var memberSet = d.BoardMembers.Select(m => (m.BoardId, m.UserId)).ToHashSet();
         Add("指派人是該看板成員（B4）", d.Cards.All(c => c.AssigneeId is null || memberSet.Contains((c.BoardId, c.AssigneeId.Value))), "有指派給非成員");
+
+        Add("協作者是看板成員、不含主要負責人且有主要負責人（B4）", d.Cards.All(c => c.CollaboratorIds.Count == 0
+            || (c.AssigneeId is { } primary && !c.CollaboratorIds.Contains(primary)
+                && c.CollaboratorIds.All(u => memberSet.Contains((c.BoardId, u))))), "協作者違反規則");
+        var graph = d.Cards.ToDictionary(c => c.Id, c => c.PredecessorIds);
+        Add("前置任務屬於同一看板且無循環（B12）", d.Cards.All(c => c.PredecessorIds.All(p => d.Cards.Any(o => o.Id == p && o.BoardId == c.BoardId))
+            && !CardRules.HasDependencyCycle(c.Id, graph)), "前置任務違反規則");
+        var milestoneBoard = d.Milestones.ToDictionary(m => m.Id, m => m.BoardId);
+        Add("卡片里程碑屬於同一看板（B12）", d.Cards.All(c => c.MilestoneId is not { } m || milestoneBoard.GetValueOrDefault(m) == c.BoardId), "有跨看板里程碑");
+        Add("開始日期不晚於到期日（B4）", d.Cards.All(c => !(c.StartDate > c.DueDate)), "開始日期晚於到期日");
+        AtLeast("里程碑", d.Milestones.Count);
+        AtLeast("卡片：多人指派", d.Cards.Count(c => c.CollaboratorIds.Count > 0));
+        AtLeast("卡片：有前置任務", d.Cards.Count(c => c.PredecessorIds.Count > 0));
 
         // 留言：作者為 Owner/Editor 且不在已封存卡片（B7、B8）
         var roleOf = d.BoardMembers.ToDictionary(m => (m.BoardId, m.UserId), m => m.Role);
