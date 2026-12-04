@@ -15,6 +15,8 @@ export const PRIORITY_LABELS: Record<CardPriority, string> = {
   urgent: '緊急',
 };
 
+export const CARD_PRIORITIES: CardPriority[] = ['low', 'medium', 'high', 'urgent'];
+
 export const PRIORITY_COLORS: Record<CardPriority, 'default' | 'info' | 'warning' | 'error'> = {
   low: 'default',
   medium: 'info',
@@ -27,3 +29,6 @@ export const BOARD_NAME_MAX = 50;
 export const BOARD_DESCRIPTION_MAX = 500;
 export const COLUMN_NAME_MAX = 30;
 export const LABEL_NAME_MAX = 20;
+export const CARD_TITLE_MAX = 100;
+export const CARD_DESCRIPTION_MAX = 2000;
+export const COMMENT_MAX = 500;
