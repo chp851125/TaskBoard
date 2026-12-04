@@ -1,8 +1,8 @@
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import CircularProgress from '@mui/material/CircularProgress';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { LoadingState } from '../components/LoadingState';
 import { useAuth } from './useAuth';
 
 /** 路由保護：未登入導向 /login，並記住原本要去的路徑。 */
@@ -11,11 +11,7 @@ export function RequireAuth() {
   const location = useLocation();
 
   if (state.status === 'loading') {
-    return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', p: 8 }}>
-        <CircularProgress aria-label="載入中" />
-      </Box>
-    );
+    return <LoadingState />;
   }
 
   if (state.status === 'error') {

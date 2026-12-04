@@ -4,7 +4,9 @@ import { Route, Routes } from 'react-router-dom';
 import { RequireAuth } from './auth/RequireAuth';
 import { AppLayout } from './components/AppLayout';
 import { DevToolbar } from './components/DevToolbar';
-import { HomePage } from './pages/HomePage';
+import { BoardListPage } from './pages/BoardListPage';
+import { BoardManagePage } from './pages/BoardManagePage';
+import { BoardPage } from './pages/BoardPage';
 import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
@@ -20,7 +22,9 @@ function App() {
           {/* 其他路由一律掛在 RequireAuth 之下。 */}
           <Route element={<RequireAuth />}>
             <Route element={<AppLayout />}>
-              <Route index element={<HomePage />} />
+              <Route index element={<BoardListPage />} />
+              <Route path="boards/:boardId" element={<BoardPage />} />
+              <Route path="boards/:boardId/manage" element={<BoardManagePage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Route>

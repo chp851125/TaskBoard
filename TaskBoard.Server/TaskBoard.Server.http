@@ -96,6 +96,10 @@ DELETE {{TaskBoard.Server_HostAddress}}/api/boards/3
 Authorization: Bearer {{admin.response.body.$.token}}
 
 ### ---- 成員 ----
+### 可加入的使用者（尚非成員；僅 Owner / Admin）
+GET {{TaskBoard.Server_HostAddress}}/api/boards/1/members/candidates
+Authorization: Bearer {{owner.response.body.$.token}}
+
 ### 新增成員（member1 已是成員 → 400；請改用 admin2(2) 或其他未加入者）
 POST {{TaskBoard.Server_HostAddress}}/api/boards/1/members
 Authorization: Bearer {{owner.response.body.$.token}}

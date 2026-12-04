@@ -1,0 +1,29 @@
+import type { BoardRole, CardPriority } from '../types';
+
+export const BOARD_ROLE_LABELS: Record<BoardRole, string> = {
+  owner: '擁有者',
+  editor: '編輯者',
+  viewer: '檢視者',
+};
+
+export const BOARD_ROLES: BoardRole[] = ['owner', 'editor', 'viewer'];
+
+export const PRIORITY_LABELS: Record<CardPriority, string> = {
+  low: '低',
+  medium: '中',
+  high: '高',
+  urgent: '緊急',
+};
+
+export const PRIORITY_COLORS: Record<CardPriority, 'default' | 'info' | 'warning' | 'error'> = {
+  low: 'default',
+  medium: 'info',
+  high: 'warning',
+  urgent: 'error',
+};
+
+/** 與後端 Service 的長度上限一致。 */
+export const BOARD_NAME_MAX = 50;
+export const BOARD_DESCRIPTION_MAX = 500;
+export const COLUMN_NAME_MAX = 30;
+export const LABEL_NAME_MAX = 20;

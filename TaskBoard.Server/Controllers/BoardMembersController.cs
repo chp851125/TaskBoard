@@ -10,6 +10,10 @@ namespace TaskBoard.Server.Controllers;
 [Route("api/boards/{boardId:int}/members")]
 public class BoardMembersController(IBoardMemberService members) : ControllerBase
 {
+    [HttpGet("candidates")]
+    public ActionResult<IReadOnlyList<MemberCandidateDto>> GetCandidates(int boardId) =>
+        Ok(members.GetCandidates(boardId));
+
     [HttpPost]
     public ActionResult<BoardMemberDto> Add(int boardId, AddMemberRequest request)
     {

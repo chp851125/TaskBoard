@@ -1,0 +1,72 @@
+import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Tab from '@mui/material/Tab';
+import Tabs from '@mui/material/Tabs';
+import Typography from '@mui/material/Typography';
+import { useCallback, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { boardsApi } from '../api/boardsApi';
+import { canManageBoard } from '../auth/boardPermissions';
+import { ErrorAlert } from '../components/ErrorAlert';
+import { LoadingState } from '../components/LoadingState';
+import { BoardSettingsPanel } from '../components/manage/BoardSettingsPanel';
+import { ColumnsPanel } from '../components/manage/ColumnsPanel';
+import { LabelsPanel } from '../components/manage/LabelsPanel';
+import { MembersPanel } from '../components/manage/MembersPanel';
+import { useBoardId } from '../hooks/useBoardId';
+import { useResource } from '../hooks/useResource';
+import { NotFoundPage } from './NotFoundPage';
+
+const TABS = [
+  { label: '看板設定', Panel: BoardSettingsPanel },
+  { label: '成員', Panel: MembersPanel },
+  { label: '欄位', Panel: ColumnsPanel },
+  { label: '標籤', Panel: LabelsPanel },
+];
+
+export function BoardManagePage() {
+  const boardId = useBoardId();
+  return boardId === null ? <NotFoundPage /> : <ManageView boardId={boardId} />;
+}
+
+function ManageView({ boardId }: { boardId: number }) {
+  const load = useCallback(() => boardsApi.get(boardId), [boardId]);
+  const { data: board, error, loading, reload } = useResource(load);
+  const [tab, setTab] = useState(0);
+  const { Panel } = TABS[tab];
+
+  return (
+    <>
+      <Button component={Link} to={board ? `/boards/${boardId}` : '/'} size="small" sx={{ mb: 1 }}>
+        {board ? '← 回看板' : '← 我的看板'}
+      </Button>
+      <ErrorAlert message={error} onRetry={() => void reload()} />
+      {loading && <LoadingState />}
+      {board && !canManageBoard(board.myRole) && (
+        <Alert severity="warning">只有看板擁有者或系統管理員可以管理此看板。</Alert>
+      )}
+      {board && canManageBoard(board.myRole) && (
+        <>
+          <Typography variant="h5" component="h1" sx={{ mb: 2, overflowWrap: 'anywhere' }}>
+            看板管理：{board.name}
+          </Typography>
+          <Tabs
+            value={tab}
+            onChange={(_, value: number) => setTab(value)}
+            variant="scrollable"
+            aria-label="看板管理分頁"
+            sx={{ borderBottom: 1, borderColor: 'divider', mb: 3 }}
+          >
+            {TABS.map((item) => (
+              <Tab key={item.label} label={item.label} />
+            ))}
+          </Tabs>
+          <Box>
+            <Panel board={board} onChanged={reload} />
+          </Box>
+        </>
+      )}
+    </>
+  );
+}
