@@ -78,4 +78,23 @@
 - 查詢參數 / 路由值型別不符的訊息在 `Program.cs` 以 `ModelBindingMessageProvider` 設為繁體中文。
 
 ## 前端（taskboard.client/src）
-- 資料夾：api / auth / components / pages / hooks / types。
+- 資料夾：api / auth / components / pages / hooks / types（`hooks/` 有第一個共用 hook 時再建立）。
+- 套件：`react-router-dom` 7、`@mui/material` 9（+ `@emotion/react`、`@emotion/styled`）。主題在 `theme.ts`；樣式用 MUI 元件與 `sx`，不另寫全域 CSS。MUI 以路徑匯入（`@mui/material/Button`）。
+- 匯入用相對路徑；元件用具名匯出（`App` 例外）。
+
+### API 呼叫（`src/api/`）
+- 一律經 `client.ts` 的 `apiRequest<T>(path, options)`，`path` 不含 `/api`。自動帶 Bearer token；`anonymous: true` 用於登入與 Dev 端點。
+- 每個資源一個檔案 `xxxApi.ts`，匯出同名物件（`authApi`、`devApi`）。
+- 失敗一律丟 `ApiError`（`status`、`message`、`fieldErrors`、`latest`；連不到伺服器時 `status` 為 0）；顯示訊息用 `getErrorMessage(error)`。
+- 帶 token 的請求回 401 時清除 token 並登出，由路由保護導回登入頁；元件不需自行處理。
+- token 只經 `tokenStorage.ts` 存取（sessionStorage，key `taskboard.token`）。
+
+### 型別（`src/types/`）
+- 對應後端 DTO，名稱與後端相同；依資源分檔，由 `types/index.ts` 匯出。後端 DTO 有變動要同步修改。
+- 列舉為 camelCase 字串聯集；`DateTime` 與 `DateOnly` 皆為 `string`。
+
+### 驗證、路由與版面
+- `auth/`：`AuthContext.ts`（型別與 context）、`AuthProvider.tsx`、`useAuth.ts`、`RequireAuth.tsx`。元件以 `useAuth()` 取得目前使用者。
+- 路由定義在 `App.tsx`：`/login` 以外的頁面一律放在 `RequireAuth` → `AppLayout` 之下。頁面放 `pages/XxxPage.tsx`。
+- 共用元件（`components/`）：`AppLayout`（頂部導覽，連結加在 `NAV_ITEMS`）、`DevToolbar`、`roleLabels.ts`（角色中文名稱）。
+- `DevToolbar` 只在 `import.meta.env.DEV` 顯示。切換使用者或重置資料後頁面會重新掛載，頁面在掛載時抓資料即可。

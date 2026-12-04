@@ -10,6 +10,9 @@
 ```powershell
 dotnet run --project TaskBoard.Server --launch-profile https
 ```
+或在 Visual Studio 以 `TaskBoard.Server` 為啟動專案按 F5。前端網址為 `https://localhost:58016`（SpaProxy 自動啟動 Vite，`/api` 轉到後端）。
+首次執行前如未安裝前端套件，在 `taskboard.client/` 執行 `npm install`。
+開發模式下畫面底部有 DEV 工具列，可快速切換使用者與重置測試資料（重置會改寫 `SeedData/*.json`，不需要的變更請勿 commit）。
 
 ## Mock 帳號（暫放區，之後整併）
 - 只存在於開發環境的 Mock 資料；所有帳號**密碼統一**：`Taskboard123!`
