@@ -1,0 +1,109 @@
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import Typography from '@mui/material/Typography';
+import { useCallback, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { boardsApi } from '../api/boardsApi';
+import { cardsApi } from '../api/cardsApi';
+import { canEditCards } from '../auth/boardPermissions';
+import { CardDrawer } from '../components/card/CardDrawer';
+import { EmptyState } from '../components/EmptyState';
+import { ErrorAlert } from '../components/ErrorAlert';
+import { formatDateTime } from '../components/formatDate';
+import { LoadingState } from '../components/LoadingState';
+import { useAction } from '../hooks/useAction';
+import { useBoardId } from '../hooks/useBoardId';
+import { useResource } from '../hooks/useResource';
+import { useSelectedCard } from '../hooks/useSelectedCard';
+import { NotFoundPage } from './NotFoundPage';
+
+export function ArchivedCardsPage() {
+  const boardId = useBoardId();
+  return boardId === null ? <NotFoundPage /> : <ArchivedView boardId={boardId} />;
+}
+
+function ArchivedView({ boardId }: { boardId: number }) {
+  const load = useCallback(
+    async () => {
+      const [board, cards] = await Promise.all([
+        boardsApi.get(boardId),
+        cardsApi.getArchived(boardId),
+      ]);
+      return { board, cards };
+    },
+    [boardId],
+  );
+  const { data, error, loading, reload } = useResource(load);
+  const selected = useSelectedCard();
+  const { busy, error: restoreError, run, clearError } = useAction();
+  const [restoringId, setRestoringId] = useState<number | null>(null);
+
+  async function restore(cardId: number) {
+    setRestoringId(cardId);
+    await run(() => cardsApi.restore(boardId, cardId));
+    await reload();
+    setRestoringId(null);
+  }
+
+  return (
+    <>
+      <Button component={Link} to={`/boards/${boardId}`} size="small" sx={{ mb: 1 }}>
+        ← 回看板
+      </Button>
+      <ErrorAlert message={error} onRetry={() => void reload()} />
+      {loading && <LoadingState />}
+      {data && (
+        <>
+          <Typography variant="h5" component="h1" sx={{ mb: 2, overflowWrap: 'anywhere' }}>
+            {data.board.name}：已封存卡片
+          </Typography>
+          <ErrorAlert message={restoreError} onClose={clearError} />
+          {data.cards.length === 0 ? (
+            <EmptyState>沒有已封存的卡片。</EmptyState>
+          ) : (
+            <List aria-label="已封存卡片">
+              {data.cards.map((card) => (
+                <ListItem key={card.id} divider disableGutters sx={{ gap: 1, flexWrap: 'wrap' }}>
+                  <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+                    <Typography sx={{ fontWeight: 600, overflowWrap: 'anywhere' }}>
+                      {card.title}
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      欄位：{data.board.columns.find((c) => c.id === card.columnId)?.name}・最後更新：
+                      {formatDateTime(card.updatedAt)}
+                    </Typography>
+                  </Box>
+                  <Button size="small" onClick={() => selected.open(card.id)}>
+                    查看
+                  </Button>
+                  {canEditCards(data.board.myRole) && (
+                    <Button
+                      size="small"
+                      variant="outlined"
+                      loading={restoringId === card.id}
+                      disabled={busy || restoringId !== null}
+                      onClick={() => void restore(card.id)}
+                    >
+                      還原
+                    </Button>
+                  )}
+                </ListItem>
+              ))}
+            </List>
+          )}
+          {selected.cardId !== null && (
+            <CardDrawer
+              key={selected.cardId}
+              board={data.board}
+              cardId={selected.cardId}
+              onChanged={reload}
+              onClose={selected.close}
+            />
+          )}
+        </>
+      )}
+    </>
+  );
+}

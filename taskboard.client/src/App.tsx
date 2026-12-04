@@ -4,6 +4,7 @@ import { Route, Routes } from 'react-router-dom';
 import { RequireAuth } from './auth/RequireAuth';
 import { AppLayout } from './components/AppLayout';
 import { DevToolbar } from './components/DevToolbar';
+import { ArchivedCardsPage } from './pages/ArchivedCardsPage';
 import { BoardListPage } from './pages/BoardListPage';
 import { BoardManagePage } from './pages/BoardManagePage';
 import { BoardPage } from './pages/BoardPage';
@@ -24,6 +25,7 @@ function App() {
             <Route element={<AppLayout />}>
               <Route index element={<BoardListPage />} />
               <Route path="boards/:boardId" element={<BoardPage />} />
+              <Route path="boards/:boardId/archived" element={<ArchivedCardsPage />} />
               <Route path="boards/:boardId/manage" element={<BoardManagePage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Route>
