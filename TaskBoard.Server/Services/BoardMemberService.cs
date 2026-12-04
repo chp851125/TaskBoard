@@ -41,12 +41,13 @@ public class BoardMemberService(
         access.Require(boardId, BoardRole.Owner);
         var userId = request.UserId!.Value;
         var user = users.GetById(userId) ?? throw new BusinessRuleException("指定的使用者不存在。");
+        var role = ValidRole(request.Role!.Value);
 
         lock (Gate)
         {
             if (members.Find(m => m.BoardId == boardId && m.UserId == userId).Any())
                 throw new BusinessRuleException("該使用者已是此看板的成員。");
-            var member = members.Add(new BoardMember { BoardId = boardId, UserId = userId, Role = request.Role!.Value });
+            var member = members.Add(new BoardMember { BoardId = boardId, UserId = userId, Role = role });
             return BoardMemberDto.From(member, user);
         }
     }
@@ -54,6 +55,7 @@ public class BoardMemberService(
     public BoardMemberDto ChangeRole(int boardId, int userId, BoardRole role)
     {
         access.Require(boardId, BoardRole.Owner);
+        ValidRole(role);
 
         lock (Gate)
         {
@@ -99,6 +101,9 @@ public class BoardMemberService(
             members.Delete(member.Id);
         }
     }
+
+    private static BoardRole ValidRole(BoardRole role) =>
+        Enum.IsDefined(role) ? role : throw new BusinessRuleException("看板角色不正確。");
 
     private BoardMember FindMember(int boardId, int userId) =>
         members.Find(m => m.BoardId == boardId && m.UserId == userId).FirstOrDefault()
