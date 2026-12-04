@@ -1,4 +1,3 @@
-import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Tab from '@mui/material/Tab';
@@ -8,7 +7,6 @@ import { useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { boardsApi } from '../api/boardsApi';
 import { canManageBoard } from '../auth/boardPermissions';
-import { ErrorAlert } from '../components/ErrorAlert';
 import { LoadingState } from '../components/LoadingState';
 import { BoardSettingsPanel } from '../components/manage/BoardSettingsPanel';
 import { ColumnsPanel } from '../components/manage/ColumnsPanel';
@@ -16,7 +14,9 @@ import { LabelsPanel } from '../components/manage/LabelsPanel';
 import { MembersPanel } from '../components/manage/MembersPanel';
 import { useBoardId } from '../hooks/useBoardId';
 import { useResource } from '../hooks/useResource';
+import { ForbiddenPage } from './ForbiddenPage';
 import { NotFoundPage } from './NotFoundPage';
+import { PageError } from './PageError';
 
 const TABS = [
   { label: '看板設定', Panel: BoardSettingsPanel },
@@ -32,7 +32,8 @@ export function BoardManagePage() {
 
 function ManageView({ boardId }: { boardId: number }) {
   const load = useCallback(() => boardsApi.get(boardId), [boardId]);
-  const { data: board, error, loading, reload } = useResource(load);
+  const resource = useResource(load);
+  const { data: board, loading, reload } = resource;
   const [tab, setTab] = useState(0);
   const { Panel } = TABS[tab];
 
@@ -41,10 +42,10 @@ function ManageView({ boardId }: { boardId: number }) {
       <Button component={Link} to={board ? `/boards/${boardId}` : '/'} size="small" sx={{ mb: 1 }}>
         {board ? '← 回看板' : '← 我的看板'}
       </Button>
-      <ErrorAlert message={error} onRetry={() => void reload()} />
+      <PageError resource={resource} />
       {loading && <LoadingState />}
       {board && !canManageBoard(board.myRole) && (
-        <Alert severity="warning">只有看板擁有者或系統管理員可以管理此看板。</Alert>
+        <ForbiddenPage message="只有看板擁有者或系統管理員可以管理此看板。" />
       )}
       {board && canManageBoard(board.myRole) && (
         <>
@@ -55,6 +56,7 @@ function ManageView({ boardId }: { boardId: number }) {
             value={tab}
             onChange={(_, value: number) => setTab(value)}
             variant="scrollable"
+            allowScrollButtonsMobile
             aria-label="看板管理分頁"
             sx={{ borderBottom: 1, borderColor: 'divider', mb: 3 }}
           >
