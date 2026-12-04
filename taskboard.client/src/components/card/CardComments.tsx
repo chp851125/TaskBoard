@@ -22,10 +22,12 @@ interface Props {
   role: BoardRole;
   /** 輸入框內是否有尚未送出的文字。 */
   onDraftChange: (hasDraft: boolean) => void;
+  /** 成功新增留言後呼叫。 */
+  onAdded: () => void;
 }
 
 /** 留言清單、新增與刪除（B7、B8）。 */
-export function CardComments({ card, role, onDraftChange }: Props) {
+export function CardComments({ card, role, onDraftChange, onAdded }: Props) {
   const { user } = useAuth();
   const load = useCallback(() => commentsApi.getAll(card.boardId, card.id), [card.boardId, card.id]);
   const { data: comments, error: loadError, loading, reload } = useResource(load);
@@ -51,7 +53,10 @@ export function CardComments({ card, role, onDraftChange }: Props) {
       setContentError('請輸入留言內容。');
       return;
     }
-    if (await run(() => commentsApi.create(card.boardId, card.id, { content }))) change('');
+    if (await run(() => commentsApi.create(card.boardId, card.id, { content }))) {
+      change('');
+      onAdded();
+    }
     await reload();
   }
 
