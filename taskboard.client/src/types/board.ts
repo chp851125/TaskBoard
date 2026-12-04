@@ -77,3 +77,10 @@ export interface LabelRequest {
   name: string;
   color: string;
 }
+
+/** 可加入看板的使用者（尚非成員）。 */
+export interface MemberCandidateDto {
+  userId: number;
+  username: string;
+  displayName: string;
+}
