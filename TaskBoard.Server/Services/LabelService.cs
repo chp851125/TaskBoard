@@ -77,7 +77,8 @@ public partial class LabelService(
         }
     }
 
-    private static (string Name, string Color) Validate(LabelRequest request)
+    /// <summary>名稱與顏色的格式檢查（建立看板時共用）。</summary>
+    public static (string Name, string Color) Validate(LabelRequest request)
     {
         var name = InputRules.RequiredText(request.Name, "標籤名稱", 1, NameMax);
         var color = (request.Color ?? "").Trim();

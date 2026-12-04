@@ -70,13 +70,7 @@ public class ColumnService(
     {
         access.Require(boardId, BoardRole.Owner);
         var column = FindColumn(boardId, columnId);
-        if (wipLimit is not null)
-        {
-            if (column.IsDoneColumn)
-                throw new BusinessRuleException("完成欄不可設定 WIP 上限。");
-            if (wipLimit < 1)
-                throw new BusinessRuleException("WIP 上限須為 1 以上的整數，或留空表示不限。");
-        }
+        EnsureWipLimit(wipLimit, column.IsDoneColumn);
         column.WipLimit = wipLimit;
         columns.Update(column);
         return ColumnDto.From(column);
@@ -98,6 +92,16 @@ public class ColumnService(
             // 刪除後 Order 重新壓成連續。
             Renumber(columns.Find(c => c.BoardId == boardId).OrderBy(c => c.Order).ToList());
         }
+    }
+
+    /// <summary>WIP 上限須為 null 或 ≥1；完成欄只能是 null（B3）。建立看板時共用。</summary>
+    public static void EnsureWipLimit(int? wipLimit, bool isDoneColumn)
+    {
+        if (wipLimit is null) return;
+        if (isDoneColumn)
+            throw new BusinessRuleException("完成欄不可設定 WIP 上限。");
+        if (wipLimit < 1)
+            throw new BusinessRuleException("WIP 上限須為 1 以上的整數，或留空表示不限。");
     }
 
     private void Renumber(List<BoardColumn> ordered)

@@ -16,8 +16,12 @@ public class BoardsController(IBoardService boards) : ControllerBase
     [HttpGet("{boardId:int}")]
     public ActionResult<BoardDetailDto> Get(int boardId) => boards.GetBoard(boardId);
 
+    [HttpGet("member-candidates")]
+    public ActionResult<IReadOnlyList<MemberCandidateDto>> GetNewBoardCandidates() =>
+        Ok(boards.GetNewBoardCandidates());
+
     [HttpPost]
-    public ActionResult<BoardDetailDto> Create(BoardRequest request)
+    public ActionResult<BoardDetailDto> Create(CreateBoardRequest request)
     {
         var board = boards.CreateBoard(request);
         return CreatedAtAction(nameof(Get), new { boardId = board.Id }, board);
