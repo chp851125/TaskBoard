@@ -9,7 +9,7 @@ export function NotFoundPage() {
         找不到這個頁面
       </Typography>
       <Button variant="contained" component={Link} to="/">
-        回首頁
+        回我的看板
       </Button>
     </>
   );
