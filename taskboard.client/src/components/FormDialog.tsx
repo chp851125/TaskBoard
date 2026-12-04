@@ -50,7 +50,7 @@ export function FormDialog({
           <Button onClick={onClose} disabled={busy}>
             取消
           </Button>
-          <Button type="submit" variant="contained" color={submitColor} disabled={busy}>
+          <Button type="submit" variant="contained" color={submitColor} loading={busy}>
             {submitLabel}
           </Button>
         </DialogActions>
