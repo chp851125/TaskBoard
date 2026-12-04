@@ -11,7 +11,10 @@ public interface IBoardMemberService
     IReadOnlyList<MemberCandidateDto> GetCandidates(int boardId);
     BoardMemberDto AddMember(int boardId, AddMemberRequest request);
     BoardMemberDto ChangeRole(int boardId, int userId, BoardRole role);
-    /// <summary>不可移除最後一位 Owner；被移除者的卡片指派會清空並寫入活動紀錄（B9）。</summary>
+    /// <summary>
+    /// 不可移除最後一位 Owner；被移除者會從卡片的負責人與協作者中移除（主要負責人由第一位協作者遞補），
+    /// 並寫入活動紀錄（B9）。
+    /// </summary>
     void RemoveMember(int boardId, int userId);
 }
 
@@ -82,18 +85,34 @@ public class BoardMemberService(
             var name = users.GetById(userId)?.DisplayName ?? $"使用者 {userId}";
             var actorId = currentUser.Id;
             // 先寫活動紀錄，再清空指派（含已封存卡片）；最後才移除成員，中途失敗可重試。
-            foreach (var card in cards.Find(c => c.BoardId == boardId && c.AssigneeId == userId))
+            foreach (var card in cards.Find(c => c.BoardId == boardId && CardRules.IsAssignedTo(c, userId)))
             {
+                string result;
+                card.CollaboratorIds.Remove(userId);
+                if (card.AssigneeId != userId)
+                    result = "已從協作者中移除";
+                else if (card.CollaboratorIds.Count > 0)
+                {
+                    var next = card.CollaboratorIds[0];
+                    card.CollaboratorIds.RemoveAt(0);
+                    card.AssigneeId = next;
+                    result = $"的主要負責人改由「{users.GetById(next)?.DisplayName ?? $"使用者 {next}"}」遞補";
+                }
+                else
+                {
+                    card.AssigneeId = null;
+                    result = "的指派已清空";
+                }
+
                 logs.Add(new ActivityLog
                 {
                     BoardId = boardId,
                     CardId = card.Id,
                     ActorId = actorId,
                     Type = ActivityType.AssigneeChanged,
-                    Description = $"成員「{name}」已被移出看板，卡片「{card.Title}」的指派已清空。",
+                    Description = $"成員「{name}」已被移出看板，卡片「{card.Title}」{result}。",
                     CreatedAt = DateTime.UtcNow
                 });
-                card.AssigneeId = null;
                 card.UpdatedAt = DateTime.UtcNow;
                 card.Version++; // B10：讓持有舊版本的使用者收到衝突
                 cards.Update(card);

@@ -50,7 +50,7 @@ public class OverviewService(
                     inBoard.Count, inBoard.Count(c => c.IsDone), inBoard.Count(c => c.IsOverdue));
             }).ToList(),
             Enum.GetValues<CardPriority>().Select(p => new PriorityCountDto(p, open.Count(c => c.Priority == p))).ToList(),
-            ByUrgency(open.Where(c => c.AssigneeId == userId)).ToList(),
+            ByUrgency(open.Where(c => c.AssigneeId == userId || c.CollaboratorIds.Contains(userId))).ToList(),
             ByUrgency(open.Where(c => c.DueDate <= soonEnd)).Take(ListSize).ToList(),
             RecentActivities(visible));
     }
@@ -82,6 +82,8 @@ public class OverviewService(
                 return new OverviewCardDto(c.Id, c.BoardId, boardNames[c.BoardId], column.Name, c.Title, c.Priority,
                     c.DueDate, c.AssigneeId,
                     c.AssigneeId is { } assignee ? userNames.GetValueOrDefault(assignee) : null,
+                    c.CollaboratorIds.ToList(),
+                    c.CollaboratorIds.Where(userNames.ContainsKey).Select(id => userNames[id]).ToList(),
                     column.IsDoneColumn, CardRules.IsOverdue(c, column));
             })
             .ToList();

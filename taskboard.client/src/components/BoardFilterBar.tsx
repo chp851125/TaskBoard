@@ -51,7 +51,7 @@ export function BoardFilterBar({ board, filter, activeCount, update, clear }: Pr
         <TextField
           select
           size="small"
-          label="指派人"
+          label="負責人（含協作）"
           value={assigneeId === undefined ? '' : String(assigneeId)}
           onChange={(e) =>
             update({ assigneeId: e.target.value ? Number(e.target.value) : undefined })

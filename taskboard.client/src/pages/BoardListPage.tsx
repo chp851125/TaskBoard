@@ -7,12 +7,11 @@ import CardActions from '@mui/material/CardActions';
 import CardContent from '@mui/material/CardContent';
 import Chip from '@mui/material/Chip';
 import Typography from '@mui/material/Typography';
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { boardsApi } from '../api/boardsApi';
 import { canManageBoard } from '../auth/boardPermissions';
 import { BOARD_ROLE_LABELS } from '../components/boardConstants';
-import { CreateBoardDialog } from '../components/CreateBoardDialog';
+
 import { EmptyState } from '../components/EmptyState';
 import { ErrorAlert } from '../components/ErrorAlert';
 import { LoadingState } from '../components/LoadingState';
@@ -31,8 +30,7 @@ const ROLE_ACCENTS: Record<BoardRole, string> = {
 
 export function BoardListPage() {
   const { data: boards, error, loading, reload } = useResource(boardsApi.getMine);
-  const [creating, setCreating] = useState(false);
-  const navigate = useNavigate();
+
 
   return (
     <>
@@ -40,7 +38,7 @@ export function BoardListPage() {
         title="我的看板"
         description={boards ? `共 ${boards.length} 個看板` : undefined}
         actions={
-          <Button variant="contained" onClick={() => setCreating(true)}>
+          <Button variant="contained" component={Link} to="/boards/new">
             建立看板
           </Button>
         }
@@ -121,12 +119,6 @@ export function BoardListPage() {
         ))}
       </Box>
 
-      {creating && (
-        <CreateBoardDialog
-          onClose={() => setCreating(false)}
-          onCreated={(board) => navigate(`/boards/${board.id}`)}
-        />
-      )}
     </>
   );
 }

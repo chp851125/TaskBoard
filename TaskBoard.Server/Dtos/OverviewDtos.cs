@@ -7,7 +7,8 @@ namespace TaskBoard.Server.Dtos;
 /// <summary>跨看板清單（總覽、行事曆）用的卡片摘要。</summary>
 public record OverviewCardDto(
     int Id, int BoardId, string BoardName, string ColumnName, string Title, CardPriority Priority,
-    DateOnly? DueDate, int? AssigneeId, string? AssigneeName, bool IsDone, bool IsOverdue);
+    DateOnly? DueDate, int? AssigneeId, string? AssigneeName, IReadOnlyList<int> CollaboratorIds,
+    IReadOnlyList<string> CollaboratorNames, bool IsDone, bool IsOverdue);
 
 public record BoardProgressDto(int BoardId, string Name, BoardRole MyRole, int TotalCount, int DoneCount, int OverdueCount);
 

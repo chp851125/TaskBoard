@@ -45,8 +45,16 @@ public class Card : IEntity
     public string Title { get; set; } = "";
     public string Description { get; set; } = "";
     public CardPriority Priority { get; set; } = CardPriority.Medium;
+    /// <summary>開始日期；有到期日時不可晚於到期日。</summary>
+    public DateOnly? StartDate { get; set; }
     public DateOnly? DueDate { get; set; }
+    /// <summary>主要負責人。</summary>
     public int? AssigneeId { get; set; }
+    /// <summary>協作者（不含主要負責人）；非空時必須有主要負責人。</summary>
+    public List<int> CollaboratorIds { get; set; } = [];
+    /// <summary>前置任務（同看板卡片），不可形成循環。</summary>
+    public List<int> PredecessorIds { get; set; } = [];
+    public int? MilestoneId { get; set; }
     public List<int> LabelIds { get; set; } = [];
     public bool IsArchived { get; set; }
     public DateTime? CompletedAt { get; set; }
@@ -61,6 +69,14 @@ public class Label : IEntity
     public int BoardId { get; set; }
     public string Name { get; set; } = "";
     public string Color { get; set; } = "";
+}
+
+public class Milestone : IEntity
+{
+    public int Id { get; set; }
+    public int BoardId { get; set; }
+    public string Name { get; set; } = "";
+    public DateOnly DueDate { get; set; }
 }
 
 public class Comment : IEntity

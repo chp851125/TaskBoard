@@ -90,6 +90,12 @@ function BoardView({ boardId }: { boardId: number }) {
                     <UserAvatar key={member.userId} name={member.displayName} size={32} />
                   ))}
                 </AvatarGroup>
+                <Button component={Link} to={`/boards/${boardId}/gantt`}>
+                  甘特圖
+                </Button>
+                <Button component={Link} to={`/delays?boardId=${boardId}`}>
+                  落後分析
+                </Button>
                 <Button component={Link} to={`/boards/${boardId}/activities`}>
                   活動紀錄
                 </Button>

@@ -48,6 +48,34 @@ export interface BoardDetailDto {
   columns: ColumnDto[];
   members: BoardMemberDto[];
   labels: LabelDto[];
+  milestones: MilestoneDto[];
+}
+
+export interface MilestoneDto {
+  id: number;
+  boardId: number;
+  name: string;
+  /** yyyy-MM-dd */
+  dueDate: string;
+}
+
+export interface MilestoneRequest {
+  name: string;
+  dueDate: string;
+}
+
+export interface NewColumnRequest {
+  name: string;
+  wipLimit: number | null;
+  isDoneColumn: boolean;
+}
+
+/** columns 省略代表使用三個預設欄位；members 不含建立者。 */
+export interface CreateBoardRequest extends BoardRequest {
+  members?: AddMemberRequest[];
+  columns?: NewColumnRequest[];
+  labels?: LabelRequest[];
+  milestones?: MilestoneRequest[];
 }
 
 export interface BoardRequest {

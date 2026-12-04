@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { labelsApi } from '../../api/labelsApi';
 import { useAction } from '../../hooks/useAction';
 import type { LabelDto } from '../../types';
-import { LABEL_NAME_MAX } from '../boardConstants';
+import { DEFAULT_LABEL_COLOR, LABEL_NAME_MAX } from '../boardConstants';
 import { FormDialog } from '../FormDialog';
 import { LabelChip } from '../LabelChip';
 
@@ -18,7 +18,7 @@ interface Props {
 
 export function LabelDialog({ boardId, label, onChanged, onClose }: Props) {
   const [name, setName] = useState(label?.name ?? '');
-  const [color, setColor] = useState(label?.color ?? '#3e63dd');
+  const [color, setColor] = useState(label?.color ?? DEFAULT_LABEL_COLOR);
   const { busy, error, run } = useAction();
 
   async function submit() {

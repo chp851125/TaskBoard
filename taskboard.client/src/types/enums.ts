@@ -15,3 +15,7 @@ export type ActivityType =
   | 'cardRestored'
   | 'commentAdded'
   | 'cardUpdated';
+
+export type DelayKind = 'rootDelay' | 'cascadeDelay' | 'atRisk' | 'scheduleConflict';
+
+export type MilestoneStatus = 'empty' | 'onTrack' | 'atRisk' | 'missed' | 'achieved';

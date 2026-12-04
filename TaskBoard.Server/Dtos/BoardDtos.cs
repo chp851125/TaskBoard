@@ -31,9 +31,15 @@ public record LabelDto(int Id, int BoardId, string Name, string Color)
     public static LabelDto From(Label l) => new(l.Id, l.BoardId, l.Name, l.Color);
 }
 
+public record MilestoneDto(int Id, int BoardId, string Name, DateOnly DueDate)
+{
+    public static MilestoneDto From(Milestone m) => new(m.Id, m.BoardId, m.Name, m.DueDate);
+}
+
 public record BoardDetailDto(
     int Id, string Name, string Description, DateTime CreatedAt, BoardRole MyRole,
-    IReadOnlyList<ColumnDto> Columns, IReadOnlyList<BoardMemberDto> Members, IReadOnlyList<LabelDto> Labels);
+    IReadOnlyList<ColumnDto> Columns, IReadOnlyList<BoardMemberDto> Members, IReadOnlyList<LabelDto> Labels,
+    IReadOnlyList<MilestoneDto> Milestones);
 
 // ---- 請求 ----
 
@@ -43,6 +49,35 @@ public class BoardRequest
     public string Name { get; set; } = "";
 
     public string? Description { get; set; }
+}
+
+/// <summary>建立看板時可一併設定成員、欄位、標籤與里程碑；Columns 省略代表使用三個預設欄位（B3）。</summary>
+public class CreateBoardRequest : BoardRequest
+{
+    /// <summary>建立者以外的成員；建立者一律為 Owner。</summary>
+    public List<AddMemberRequest>? Members { get; set; }
+
+    public List<NewColumnRequest>? Columns { get; set; }
+    public List<LabelRequest>? Labels { get; set; }
+    public List<MilestoneRequest>? Milestones { get; set; }
+}
+
+public class NewColumnRequest
+{
+    [Required(ErrorMessage = "請輸入欄位名稱。")]
+    public string Name { get; set; } = "";
+
+    public int? WipLimit { get; set; }
+    public bool IsDoneColumn { get; set; }
+}
+
+public class MilestoneRequest
+{
+    [Required(ErrorMessage = "請輸入里程碑名稱。")]
+    public string Name { get; set; } = "";
+
+    [Required(ErrorMessage = "請指定里程碑日期。")]
+    public DateOnly? DueDate { get; set; }
 }
 
 public class AddMemberRequest

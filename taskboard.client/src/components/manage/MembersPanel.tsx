@@ -133,7 +133,8 @@ export function MembersPanel({ board, onChanged }: ManagePanelProps) {
           onClose={() => setPending(null)}
           onConfirm={() => remove(pending.member)}
         >
-          確定要將「{pending.member.displayName}」移出看板嗎？指派給此成員的卡片會清空指派人。
+          確定要將「{pending.member.displayName}」移出看板嗎？此成員會從卡片的負責人與協作者中移除；
+          由其主要負責的卡片改由第一位協作者遞補，沒有協作者則清空指派。
         </ConfirmDialog>
       )}
       {pending?.type === 'demoteSelf' && (

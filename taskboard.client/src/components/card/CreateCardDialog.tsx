@@ -4,7 +4,14 @@ import { useAction } from '../../hooks/useAction';
 import type { BoardDetailDto, ColumnDto } from '../../types';
 import { FormDialog } from '../FormDialog';
 import { CardFields } from './CardFields';
-import { EMPTY_DRAFT, toCardFieldErrors, validateDraft, type CardFieldErrors } from './cardDraft';
+import {
+  EMPTY_DRAFT,
+  toCardFieldErrors,
+  toRequestFields,
+  validateDraft,
+  type CardFieldErrors,
+  type IncompleteDates,
+} from './cardDraft';
 
 interface Props {
   board: BoardDetailDto;
@@ -16,16 +23,16 @@ interface Props {
 /** WIP 已滿等規則由後端判斷（B3），原因直接顯示在對話框內。 */
 export function CreateCardDialog({ board, column, onChanged, onClose }: Props) {
   const [draft, setDraft] = useState(EMPTY_DRAFT);
-  const [dueDateIncomplete, setDueDateIncomplete] = useState(false);
+  const [incomplete, setIncomplete] = useState<IncompleteDates>({});
   const [localErrors, setLocalErrors] = useState<CardFieldErrors>({});
   const { busy, error, fieldErrors, run } = useAction();
 
   async function submit() {
-    const errors = validateDraft(draft, dueDateIncomplete);
+    const errors = validateDraft(draft, incomplete);
     setLocalErrors(errors);
     if (Object.keys(errors).length > 0) return;
     const ok = await run(() =>
-      cardsApi.create(board.id, { ...draft, columnId: column.id, dueDate: draft.dueDate || null }),
+      cardsApi.create(board.id, { ...toRequestFields(draft), columnId: column.id }),
     );
     // 失敗也重抓：欄位的卡片數可能已經改變。
     await onChanged();
@@ -51,7 +58,7 @@ export function CreateCardDialog({ board, column, onChanged, onClose }: Props) {
           setDraft((previous) => ({ ...previous, ...changes }));
           setLocalErrors({});
         }}
-        onDueDateIncomplete={setDueDateIncomplete}
+        onDateIncomplete={(field, value) => setIncomplete((p) => ({ ...p, [field]: value }))}
       />
     </FormDialog>
   );

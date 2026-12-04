@@ -1,12 +1,15 @@
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import ButtonBase from '@mui/material/ButtonBase';
-import Checkbox from '@mui/material/Checkbox';
-import FormControlLabel from '@mui/material/FormControlLabel';
+import MenuItem from '@mui/material/MenuItem';
 import Paper from '@mui/material/Paper';
+import TextField from '@mui/material/TextField';
+import ToggleButton from '@mui/material/ToggleButton';
+import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import Typography from '@mui/material/Typography';
 import { useCallback, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { boardsApi } from '../api/boardsApi';
 import { overviewApi } from '../api/overviewApi';
 import { useAuth } from '../auth/useAuth';
 import {
@@ -30,19 +33,29 @@ import type { OverviewCardDto } from '../types';
 const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
 const WEEK_COLUMNS = { display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))' } as const;
 
-/** 依到期日排列的月曆。月份與「只看指派給我」記在查詢參數 ?month=、?mine=true。 */
+/**
+ * 依到期日排列的月曆。預設看「我的工作」（主要負責或協作），可切換為「專案」並選看板。
+ * 月份、檢視與看板記在查詢參數 ?month=、?view=project、?boardId=。
+ */
 export function CalendarPage() {
   const { user } = useAuth();
   const [params, setParams] = useSearchParams();
   const month = parseMonth(params.get('month')) ?? currentMonth();
   const monthKey = formatMonth(month);
-  const mine = params.get('mine') === 'true';
+  const project = params.get('view') === 'project';
+  const boardId = Number(params.get('boardId')) || null;
+  const boards = useResource(boardsApi.getMine);
   const days = useMemo(() => monthGrid(parseMonth(monthKey)!), [monthKey]);
   const load = useCallback(() => overviewApi.getCalendar(days[0], days[days.length - 1]), [days]);
   const { data, error, loading, reload } = useResource(load);
   const today = toIsoDate(new Date());
 
-  const cards = data?.filter((card) => !mine || card.assigneeId === user?.id) ?? [];
+  const isMine = (card: OverviewCardDto) =>
+    card.assigneeId === user?.id || card.collaboratorIds.includes(user?.id ?? 0);
+  const cards =
+    data?.filter((card) =>
+      project ? boardId === null || card.boardId === boardId : isMine(card),
+    ) ?? [];
   const inMonth = cards.filter((card) => card.dueDate?.startsWith(monthKey));
   const byDay = new Map<string, OverviewCardDto[]>();
   for (const card of cards) {
@@ -66,18 +79,42 @@ export function CalendarPage() {
     <>
       <PageHeader
         title="行事曆"
-        description="依到期日排列您可查看看板中的卡片。"
+        description={
+          project ? '依到期日排列專案看板中的卡片。' : '依到期日排列您主要負責或協作的卡片。'
+        }
         actions={
           <>
-            <FormControlLabel
-              label="只看指派給我"
-              control={
-                <Checkbox
-                  checked={mine}
-                  onChange={(e) => setParam('mine', e.target.checked ? 'true' : null)}
-                />
-              }
-            />
+            <ToggleButtonGroup
+              exclusive
+              size="small"
+              color="primary"
+              aria-label="行事曆範圍"
+              value={project ? 'project' : 'mine'}
+              onChange={(_, value: string | null) => {
+                if (value) setParam('view', value === 'project' ? 'project' : null);
+              }}
+            >
+              <ToggleButton value="mine">我的工作</ToggleButton>
+              <ToggleButton value="project">專案</ToggleButton>
+            </ToggleButtonGroup>
+            {project && (
+              <TextField
+                select
+                size="small"
+                label="看板"
+                value={boards.data?.some((b) => b.id === boardId) ? String(boardId) : ''}
+                onChange={(e) => setParam('boardId', e.target.value || null)}
+                slotProps={{ select: { displayEmpty: true }, inputLabel: { shrink: true } }}
+                sx={{ minWidth: 160 }}
+              >
+                <MenuItem value="">全部看板</MenuItem>
+                {boards.data?.map((board) => (
+                  <MenuItem key={board.id} value={String(board.id)}>
+                    {board.name}
+                  </MenuItem>
+                ))}
+              </TextField>
+            )}
             <Button variant="outlined" onClick={() => shift(-1)}>
               上個月
             </Button>
@@ -91,6 +128,7 @@ export function CalendarPage() {
         }
       />
       <ErrorAlert message={error} onRetry={() => void reload()} />
+      <ErrorAlert message={boards.error} onRetry={() => void boards.reload()} />
       <Box aria-live="polite" sx={{ display: 'flex', alignItems: 'baseline', gap: 1, mb: 1 }}>
         <Typography variant="h6" component="h2">
           {month.year} 年 {month.month} 月
@@ -196,7 +234,8 @@ const ENTRY_TONES = {
 function CalendarEntry({ card }: { card: OverviewCardDto }) {
   const tone = card.isOverdue ? 'overdue' : card.isDone ? 'done' : 'open';
   const state = { overdue: '・逾期', done: '・已完成', open: '' }[tone];
-  const summary = `${card.title}（${card.boardName}・${card.assigneeName ?? '未指派'}・到期 ${formatDate(card.dueDate!)}${state}）`;
+  const people = [card.assigneeName ?? '未指派', ...card.collaboratorNames].join('、');
+  const summary = `${card.title}（${card.boardName}・${people}・到期 ${formatDate(card.dueDate!)}${state}）`;
   return (
     <Box component="li" sx={{ minWidth: 0 }}>
       <ButtonBase

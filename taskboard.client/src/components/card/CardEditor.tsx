@@ -22,6 +22,7 @@ import {
   validateDraft,
   type CardDraft,
   type CardFieldErrors,
+  type IncompleteDates,
 } from './cardDraft';
 import { ConflictPanel } from './ConflictPanel';
 
@@ -47,7 +48,7 @@ export function CardEditor({ board, initialCard, onChanged, onCardChange, onStat
   const [draft, setDraft] = useState(() => toDraft(initialCard));
   const [conflict, setConflict] = useState<CardDto | null>(null);
   const [localErrors, setLocalErrors] = useState<CardFieldErrors>({});
-  const [dueDateIncomplete, setDueDateIncomplete] = useState(false);
+  const [incomplete, setIncomplete] = useState<IncompleteDates>({});
   const [pending, setPending] = useState<'save' | 'archive'>('save');
   const [saved, setSaved] = useState(false);
   // 換版本時重建欄位，清掉日期欄位中打到一半的內容。
@@ -55,7 +56,9 @@ export function CardEditor({ board, initialCard, onChanged, onCardChange, onStat
   const { busy, error, fieldErrors, run, clearError } = useAction();
 
   const editable = canEditCards(board.myRole) && !card.isArchived;
-  const dirty = dueDateIncomplete || changedFields(toDraft(card), draft).length > 0;
+  const dirty =
+    Boolean(incomplete.startDate || incomplete.dueDate) ||
+    changedFields(toDraft(card), draft).length > 0;
   const locked = busy || conflict !== null;
 
   useEffect(() => onStatusChange({ dirty, busy }), [dirty, busy, onStatusChange]);
@@ -72,7 +75,7 @@ export function CardEditor({ board, initialCard, onChanged, onCardChange, onStat
     setDraft(toDraft(next));
     setConflict(null);
     setLocalErrors({});
-    setDueDateIncomplete(false);
+    setIncomplete({});
     setFormKey((key) => key + 1);
     onCardChange(next);
   }
@@ -99,7 +102,7 @@ export function CardEditor({ board, initialCard, onChanged, onCardChange, onStat
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!editable || locked || !dirty) return;
-    const errors = validateDraft(draft, dueDateIncomplete);
+    const errors = validateDraft(draft, incomplete);
     setLocalErrors(errors);
     if (Object.keys(errors).length === 0) void save(draft, card.version);
   }
@@ -170,6 +173,7 @@ export function CardEditor({ board, initialCard, onChanged, onCardChange, onStat
         <Stack key={formKey} spacing={2} sx={{ pt: 1 }}>
           <CardFields
             board={board}
+            cardId={card.id}
             draft={draft}
             errors={{ ...toCardFieldErrors(fieldErrors), ...localErrors }}
             disabled={!editable || locked}
@@ -178,7 +182,7 @@ export function CardEditor({ board, initialCard, onChanged, onCardChange, onStat
               setLocalErrors({});
               setSaved(false);
             }}
-            onDueDateIncomplete={setDueDateIncomplete}
+            onDateIncomplete={(field, value) => setIncomplete((p) => ({ ...p, [field]: value }))}
           />
         </Stack>
       ) : (

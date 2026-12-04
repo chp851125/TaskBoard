@@ -28,6 +28,7 @@ public class CardService(
     IRepository<BoardColumn> columns,
     IRepository<BoardMember> members,
     IRepository<Label> labels,
+    IRepository<Milestone> milestones,
     IRepository<User> users,
     IActivityService activities,
     IBoardAccess access) : ICardService
@@ -43,7 +44,7 @@ public class CardService(
 
         var columnMap = columns.Find(c => c.BoardId == boardId).ToDictionary(c => c.Id);
         return cards.Find(c => c.BoardId == boardId && !c.IsArchived
-                && (filter.AssigneeId is not { } assignee || c.AssigneeId == assignee)
+                && (filter.AssigneeId is not { } assignee || CardRules.IsAssignedTo(c, assignee))
                 && (filter.LabelId is not { } label || c.LabelIds.Contains(label))
                 && (priority is null || c.Priority == priority)
                 && (string.IsNullOrEmpty(keyword)
@@ -81,7 +82,10 @@ public class CardService(
         lock (CardWriteGate.Sync)
         {
             var column = FindTargetColumn(boardId, request.ColumnId!.Value);
-            EnsureAssignee(boardId, request.AssigneeId);
+            EnsureDateRange(request.StartDate, request.DueDate);
+            var collaboratorIds = ValidAssignees(boardId, request.AssigneeId, request.CollaboratorIds);
+            var predecessorIds = ValidPredecessors(boardId, card: null, request.PredecessorIds);
+            EnsureMilestone(boardId, request.MilestoneId);
             var labelIds = ValidLabels(boardId, request.LabelIds);
             var inColumn = cards.Find(c => c.ColumnId == column.Id);
             EnsureWipRoom(column, inColumn);
@@ -95,8 +99,12 @@ public class CardService(
                 Title = title,
                 Description = description,
                 Priority = priority,
+                StartDate = request.StartDate,
                 DueDate = request.DueDate,
                 AssigneeId = request.AssigneeId,
+                CollaboratorIds = collaboratorIds,
+                PredecessorIds = predecessorIds,
+                MilestoneId = request.MilestoneId,
                 LabelIds = labelIds,
                 CompletedAt = column.IsDoneColumn ? now : null,
                 CreatedAt = now,
@@ -121,15 +129,21 @@ public class CardService(
             var title = InputRules.RequiredText(request.Title, "卡片標題", 1, TitleMax);
             var description = InputRules.OptionalText(request.Description, "卡片描述", DescriptionMax);
             var priority = ValidPriority(request.Priority!.Value);
-            EnsureAssignee(boardId, request.AssigneeId);
+            EnsureDateRange(request.StartDate, request.DueDate);
+            var collaboratorIds = ValidAssignees(boardId, request.AssigneeId, request.CollaboratorIds);
+            var predecessorIds = ValidPredecessors(boardId, card, request.PredecessorIds);
+            EnsureMilestone(boardId, request.MilestoneId);
             var labelIds = ValidLabels(boardId, request.LabelIds);
 
             var changed = new List<string>();
             if (card.Title != title) changed.Add("標題");
             if (card.Description != description) changed.Add("描述");
             if (card.Priority != priority) changed.Add("優先級");
-            if (!card.LabelIds.Order().SequenceEqual(labelIds.Order())) changed.Add("標籤");
-            var assigneeChanged = card.AssigneeId != request.AssigneeId;
+            if (!SameIds(card.LabelIds, labelIds)) changed.Add("標籤");
+            if (card.StartDate != request.StartDate) changed.Add("開始日期");
+            if (!SameIds(card.PredecessorIds, predecessorIds)) changed.Add("前置任務");
+            if (card.MilestoneId != request.MilestoneId) changed.Add("里程碑");
+            var assigneeChanged = card.AssigneeId != request.AssigneeId || !SameIds(card.CollaboratorIds, collaboratorIds);
             var dueDateChanged = card.DueDate != request.DueDate;
 
             card.Title = title;
@@ -137,6 +151,10 @@ public class CardService(
             card.Priority = priority;
             card.LabelIds = labelIds;
             card.AssigneeId = request.AssigneeId;
+            card.CollaboratorIds = collaboratorIds;
+            card.PredecessorIds = predecessorIds;
+            card.MilestoneId = request.MilestoneId;
+            card.StartDate = request.StartDate;
             card.DueDate = request.DueDate;
             Touch(card);
             cards.Update(card);
@@ -145,7 +163,7 @@ public class CardService(
                 activities.Record(card, ActivityType.CardUpdated, $"更新了卡片『{card.Title}』的{string.Join("、", changed)}");
             if (assigneeChanged)
                 activities.Record(card, ActivityType.AssigneeChanged, card.AssigneeId is { } assignee
-                    ? $"將卡片『{card.Title}』指派給『{DisplayName(assignee)}』"
+                    ? $"將卡片『{card.Title}』指派給『{DisplayName(assignee)}』{CollaboratorText(card)}"
                     : $"取消了卡片『{card.Title}』的指派");
             if (dueDateChanged)
                 activities.Record(card, ActivityType.DueDateChanged, card.DueDate is { } due
@@ -290,11 +308,61 @@ public class CardService(
         return name is null ? throw new BusinessRuleException("優先級不正確。") : Enum.Parse<CardPriority>(name);
     }
 
-    private void EnsureAssignee(int boardId, int? assigneeId)
+    /// <summary>B4：主要負責人與協作者都須是看板成員。回傳整理後的協作者清單。</summary>
+    private List<int> ValidAssignees(int boardId, int? assigneeId, List<int>? collaboratorIds)
     {
-        if (assigneeId is { } id && !members.Find(m => m.BoardId == boardId && m.UserId == id).Any())
+        var ids = (collaboratorIds ?? []).Distinct().ToList();
+        if (ids.Count > 0 && assigneeId is null)
+            throw new BusinessRuleException("指派協作者前，請先指定主要負責人。");
+        if (assigneeId is { } primary && ids.Contains(primary))
+            throw new BusinessRuleException("協作者不可包含主要負責人。");
+
+        var memberIds = members.Find(m => m.BoardId == boardId).Select(m => m.UserId).ToHashSet();
+        if (!ids.Concat(assigneeId is { } id ? [id] : []).All(memberIds.Contains))
             throw new BusinessRuleException("指派對象必須是此看板的成員。");
+        return ids;
     }
+
+    private static void EnsureDateRange(DateOnly? start, DateOnly? due)
+    {
+        if (start > due) throw new BusinessRuleException("開始日期不可晚於到期日。");
+    }
+
+    /// <summary>
+    /// 前置任務須為同看板的其他卡片且不可形成循環；新加入的不可是已封存卡片。
+    /// <paramref name="card"/> 為 null 代表新卡片（不可能形成循環）。需在 CardWriteGate 內呼叫。
+    /// </summary>
+    private List<int> ValidPredecessors(int boardId, Card? card, List<int>? predecessorIds)
+    {
+        var ids = (predecessorIds ?? []).Distinct().ToList();
+        if (ids.Count == 0) return ids;
+
+        var boardCards = cards.Find(c => c.BoardId == boardId).ToDictionary(c => c.Id);
+        if (!ids.All(boardCards.ContainsKey))
+            throw new BusinessRuleException("前置任務必須是此看板的卡片。");
+        if (ids.Any(id => boardCards[id].IsArchived && card?.PredecessorIds.Contains(id) != true))
+            throw new BusinessRuleException("不可將已封存的卡片設為前置任務。");
+        if (card is null) return ids;
+        if (ids.Contains(card.Id))
+            throw new BusinessRuleException("卡片不可以自己作為前置任務。");
+
+        var graph = boardCards.Values.ToDictionary(c => c.Id, c => c.Id == card.Id ? ids : c.PredecessorIds);
+        if (CardRules.HasDependencyCycle(card.Id, graph))
+            throw new BusinessRuleException("前置任務會形成循環（卡片互相等待），請重新選擇。");
+        return ids;
+    }
+
+    private void EnsureMilestone(int boardId, int? milestoneId)
+    {
+        if (milestoneId is { } id && milestones.GetById(id)?.BoardId != boardId)
+            throw new BusinessRuleException("里程碑必須屬於此看板。");
+    }
+
+    private static bool SameIds(IEnumerable<int> a, IEnumerable<int> b) => a.Order().SequenceEqual(b.Order());
+
+    private string CollaboratorText(Card card) => card.CollaboratorIds.Count == 0
+        ? ""
+        : $"，協作者：{string.Join("、", card.CollaboratorIds.Select(DisplayName))}";
 
     private List<int> ValidLabels(int boardId, List<int>? labelIds)
     {
