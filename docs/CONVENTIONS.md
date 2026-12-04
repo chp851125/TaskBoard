@@ -46,6 +46,7 @@
 - Request DTO 中「缺漏會被預設值誤判」的欄位（列舉、Id、Order）一律宣告為可為 null 並加 `[Required]`，Controller 用 `.Value` 取值。
 - 路由（皆需登入）：
   - `GET/POST /api/boards`、`GET/PUT/DELETE /api/boards/{boardId}`
+  - `GET /api/boards/{boardId}/members/candidates`（尚未加入的使用者，僅 Owner；回 `MemberCandidateDto`）
   - `POST /api/boards/{boardId}/members`、`PUT|DELETE .../members/{userId}`（PUT 改角色）
   - `POST /api/boards/{boardId}/columns`、`PUT|DELETE .../columns/{columnId}`（PUT 改名）、`PUT .../{columnId}/order`、`PUT .../{columnId}/wip-limit`
   - `GET|POST /api/boards/{boardId}/labels`、`PUT|DELETE .../labels/{labelId}`
@@ -78,7 +79,7 @@
 - 查詢參數 / 路由值型別不符的訊息在 `Program.cs` 以 `ModelBindingMessageProvider` 設為繁體中文。
 
 ## 前端（taskboard.client/src）
-- 資料夾：api / auth / components / pages / hooks / types（`hooks/` 有第一個共用 hook 時再建立）。
+- 資料夾：api / auth / components / pages / hooks / types。
 - 套件：`react-router-dom` 7、`@mui/material` 9（+ `@emotion/react`、`@emotion/styled`）。主題在 `theme.ts`；樣式用 MUI 元件與 `sx`，不另寫全域 CSS。MUI 以路徑匯入（`@mui/material/Button`）。
 - 匯入用相對路徑；元件用具名匯出（`App` 例外）。
 
@@ -96,5 +97,15 @@
 ### 驗證、路由與版面
 - `auth/`：`AuthContext.ts`（型別與 context）、`AuthProvider.tsx`、`useAuth.ts`、`RequireAuth.tsx`。元件以 `useAuth()` 取得目前使用者。
 - 路由定義在 `App.tsx`：`/login` 以外的頁面一律放在 `RequireAuth` → `AppLayout` 之下。頁面放 `pages/XxxPage.tsx`。
-- 共用元件（`components/`）：`AppLayout`（頂部導覽，連結加在 `NAV_ITEMS`）、`DevToolbar`、`roleLabels.ts`（角色中文名稱）。
+- 版面元件（`components/`）：`AppLayout`（頂部導覽，連結加在 `NAV_ITEMS`）、`DevToolbar`、`roleLabels.ts`（全域角色中文名稱）。
 - `DevToolbar` 只在 `import.meta.env.DEV` 顯示。切換使用者或重置資料後頁面會重新掛載，頁面在掛載時抓資料即可。
+
+### 看板畫面（階段 7）
+- 路由：`/`（看板清單 `BoardListPage`）、`/boards/:boardId`（`BoardPage`）、`/boards/:boardId/manage`（`BoardManagePage`，分頁：看板設定、成員、欄位、標籤）。`:boardId` 一律用 `hooks/useBoardId` 解析，不合法顯示 `NotFoundPage`。
+- 畫面權限判斷集中在 `auth/boardPermissions.ts`（`canManageBoard`），元件不直接比對角色字串；只影響顯示，權限以後端為準。管理入口只給 Owner（Admin 的 `myRole` 為 owner）；直接輸入管理頁網址的其他角色只看到提示。
+- 抓資料用 `hooks/useResource(load)`（`data`、`error`、`loading`、`reload`；`load` 須為穩定參考；403 / 404 會丟棄舊資料）。寫入用 `hooks/useAction()`（`busy`、`error`、`run`、`clearError`）。
+- 寫入後一律呼叫 `reload` 重抓，不在前端自行拼湊結果。
+- 共用元件：`LoadingState`、`ErrorAlert`（可附重試 / 關閉）、`EmptyState`、`FormDialog`（表單對話框外殼，需要時才掛載）、`ConfirmDialog`（不可復原操作的確認）、`BoardFields`、`LabelChip`、`CardItem`、`BoardColumnView`。
+- 看板管理頁的分頁元件放 `components/manage/`，檔名 `XxxPanel.tsx`，props 用 `ManagePanelProps`（`board`、`onChanged`）。
+- 角色與優先級的中文名稱、顏色及輸入長度上限放 `components/boardConstants.ts`（長度需與後端 Service 常數一致）。
+- API 檔案：`boardsApi`、`membersApi`、`columnsApi`、`labelsApi`、`cardsApi`。
