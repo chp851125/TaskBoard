@@ -29,8 +29,7 @@ public class CardService(
     IRepository<BoardMember> members,
     IRepository<Label> labels,
     IRepository<User> users,
-    IRepository<ActivityLog> logs,
-    ICurrentUser currentUser,
+    IActivityService activities,
     IBoardAccess access) : ICardService
 {
     public const int TitleMax = 100;
@@ -94,7 +93,7 @@ public class CardService(
                 UpdatedAt = now,
                 Version = 1
             });
-            WriteLog(card, ActivityType.CardCreated, $"建立了卡片『{card.Title}』");
+            activities.Record(card, ActivityType.CardCreated, $"建立了卡片『{card.Title}』");
             return ToDto(card, column);
         }
     }
@@ -133,13 +132,13 @@ public class CardService(
             cards.Update(card);
 
             if (changed.Count > 0)
-                WriteLog(card, ActivityType.CardUpdated, $"更新了卡片『{card.Title}』的{string.Join("、", changed)}");
+                activities.Record(card, ActivityType.CardUpdated, $"更新了卡片『{card.Title}』的{string.Join("、", changed)}");
             if (assigneeChanged)
-                WriteLog(card, ActivityType.AssigneeChanged, card.AssigneeId is { } assignee
+                activities.Record(card, ActivityType.AssigneeChanged, card.AssigneeId is { } assignee
                     ? $"將卡片『{card.Title}』指派給『{DisplayName(assignee)}』"
                     : $"取消了卡片『{card.Title}』的指派");
             if (dueDateChanged)
-                WriteLog(card, ActivityType.DueDateChanged, card.DueDate is { } due
+                activities.Record(card, ActivityType.DueDateChanged, card.DueDate is { } due
                     ? $"將卡片『{card.Title}』的到期日設為 {due:yyyy-MM-dd}"
                     : $"清除了卡片『{card.Title}』的到期日");
 
@@ -188,7 +187,7 @@ public class CardService(
                 Renumber(siblings);
                 if (crossColumn)
                     Renumber(cards.Find(c => c.ColumnId == sourceColumnId).OrderBy(c => c.Order).ToList());
-                WriteLog(card, ActivityType.CardMoved, crossColumn
+                activities.Record(card, ActivityType.CardMoved, crossColumn
                     ? $"將卡片移到『{target.Name}』"
                     : $"調整了卡片在『{target.Name}』的順序");
             }
@@ -209,7 +208,7 @@ public class CardService(
             card.IsArchived = true;
             Touch(card);
             cards.Update(card);
-            WriteLog(card, ActivityType.CardArchived, $"封存了卡片『{card.Title}』");
+            activities.Record(card, ActivityType.CardArchived, $"封存了卡片『{card.Title}』");
             return ToDto(card);
         }
     }
@@ -229,7 +228,7 @@ public class CardService(
             card.IsArchived = false;
             Touch(card);
             cards.Update(card);
-            WriteLog(card, ActivityType.CardRestored, $"還原了卡片『{card.Title}』");
+            activities.Record(card, ActivityType.CardRestored, $"還原了卡片『{card.Title}』");
             return ToDto(card, column);
         }
     }
@@ -304,18 +303,6 @@ public class CardService(
     }
 
     private string DisplayName(int userId) => users.GetById(userId)?.DisplayName ?? $"使用者 {userId}";
-
-    /// <summary>B9：描述一律以操作者顯示名稱開頭。</summary>
-    private void WriteLog(Card card, ActivityType type, string action) =>
-        logs.Add(new ActivityLog
-        {
-            BoardId = card.BoardId,
-            CardId = card.Id,
-            ActorId = currentUser.Id,
-            Type = type,
-            Description = $"{DisplayName(currentUser.Id)} {action}",
-            CreatedAt = DateTime.UtcNow
-        });
 
     private CardDto ToDto(Card card) => ToDto(card, columns.GetById(card.ColumnId)!);
 
