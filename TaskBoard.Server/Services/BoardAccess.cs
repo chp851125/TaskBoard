@@ -14,6 +14,9 @@ public interface IBoardAccess
 {
     /// <summary>要求目前使用者至少具備 <paramref name="minimum"/> 角色（Owner 最高）。</summary>
     BoardAccessResult Require(int boardId, BoardRole minimum);
+
+    /// <summary>目前使用者看得到的看板與有效角色（B1），依看板 Id 排列。</summary>
+    IReadOnlyList<BoardAccessResult> Visible();
 }
 
 public class BoardAccess(IRepository<Board> boards, IRepository<BoardMember> members, ICurrentUser currentUser) : IBoardAccess
@@ -42,5 +45,19 @@ public class BoardAccess(IRepository<Board> boards, IRepository<BoardMember> mem
                 : "您在此看板的角色沒有權限執行此操作。");
 
         return new BoardAccessResult(board, role);
+    }
+
+    public IReadOnlyList<BoardAccessResult> Visible()
+    {
+        var userId = currentUser.Id;
+        if (currentUser.IsAdmin)
+            return boards.GetAll().OrderBy(b => b.Id).Select(b => new BoardAccessResult(b, BoardRole.Owner)).ToList();
+
+        var mine = members.Find(m => m.UserId == userId).ToDictionary(m => m.BoardId, m => m.Role);
+        return boards.GetAll()
+            .Where(b => mine.ContainsKey(b.Id))
+            .OrderBy(b => b.Id)
+            .Select(b => new BoardAccessResult(b, mine[b.Id]))
+            .ToList();
     }
 }

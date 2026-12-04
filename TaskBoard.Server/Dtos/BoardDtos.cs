@@ -5,8 +5,10 @@ namespace TaskBoard.Server.Dtos;
 
 // ---- 回應 ----
 
-/// <summary>MyRole 為目前使用者在該看板的有效角色（Admin 一律視為 Owner）。</summary>
-public record BoardSummaryDto(int Id, string Name, string Description, DateTime CreatedAt, BoardRole MyRole, int MemberCount, int CardCount);
+/// <summary>MyRole 為目前使用者在該看板的有效角色（Admin 一律視為 Owner）。卡片數只算未封存者。</summary>
+public record BoardSummaryDto(
+    int Id, string Name, string Description, DateTime CreatedAt, BoardRole MyRole, int MemberCount, int CardCount,
+    int DoneCount, int OverdueCount, IReadOnlyList<string> MemberNames);
 
 public record ColumnDto(int Id, int BoardId, string Name, int Order, int? WipLimit, bool IsDoneColumn)
 {

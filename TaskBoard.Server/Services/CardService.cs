@@ -325,8 +325,5 @@ public class CardService(
 
     private CardDto ToDto(Card card) => ToDto(card, columns.GetById(card.ColumnId)!);
 
-    /// <summary>B6：到期日早於今天（UTC），且不在完成欄、未封存。</summary>
-    private static CardDto ToDto(Card card, BoardColumn column) => CardDto.From(card,
-        !card.IsArchived && !column.IsDoneColumn
-        && card.DueDate is { } due && due < DateOnly.FromDateTime(DateTime.UtcNow));
+    private static CardDto ToDto(Card card, BoardColumn column) => CardDto.From(card, CardRules.IsOverdue(card, column));
 }

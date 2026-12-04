@@ -34,27 +34,23 @@ public class BoardService(
 
     public IReadOnlyList<BoardSummaryDto> GetMyBoards()
     {
-        var userId = currentUser.Id;
         var allMembers = members.GetAll();
         var allCards = cards.GetAll();
+        var columnMap = columns.GetAll().ToDictionary(c => c.Id);
+        var names = users.GetAll().ToDictionary(u => u.Id, u => u.DisplayName);
 
-        IEnumerable<(Board Board, BoardRole Role)> visible;
-        if (currentUser.IsAdmin)
-        {
-            visible = boards.GetAll().Select(b => (b, BoardRole.Owner));
-        }
-        else
-        {
-            var mine = allMembers.Where(m => m.UserId == userId).ToDictionary(m => m.BoardId, m => m.Role);
-            visible = boards.GetAll().Where(b => mine.ContainsKey(b.Id)).Select(b => (b, mine[b.Id]));
-        }
-
-        return visible
-            .OrderBy(x => x.Board.Id)
-            .Select(x => new BoardSummaryDto(
-                x.Board.Id, x.Board.Name, x.Board.Description, x.Board.CreatedAt, x.Role,
-                allMembers.Count(m => m.BoardId == x.Board.Id),
-                allCards.Count(c => c.BoardId == x.Board.Id && !c.IsArchived)))
+        return access.Visible()
+            .Select(x =>
+            {
+                var boardMembers = allMembers.Where(m => m.BoardId == x.Board.Id).OrderBy(m => m.Role).ThenBy(m => m.UserId).ToList();
+                var active = allCards.Where(c => c.BoardId == x.Board.Id && !c.IsArchived).ToList();
+                return new BoardSummaryDto(
+                    x.Board.Id, x.Board.Name, x.Board.Description, x.Board.CreatedAt, x.Role,
+                    boardMembers.Count, active.Count,
+                    active.Count(c => columnMap[c.ColumnId].IsDoneColumn),
+                    active.Count(c => CardRules.IsOverdue(c, columnMap[c.ColumnId])),
+                    boardMembers.Where(m => names.ContainsKey(m.UserId)).Select(m => names[m.UserId]).ToList());
+            })
             .ToList();
     }
 
