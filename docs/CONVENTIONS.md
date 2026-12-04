@@ -40,7 +40,7 @@
 ## 看板 API（階段 3）
 - 權限一律走 `Services/IBoardAccess.Require(boardId, 最低角色)`：非成員且非 Admin→404（B1，看板不可見）；角色不足→403；Admin 視為 Owner。
   之後卡片、留言等 Service 也用它，不要自行查 BoardMember。`BoardRole` 數值越小權限越高（Owner=0、Editor=1、Viewer=2）。
-- Service：`IBoardService`（看板）、`IBoardMemberService`（成員）、`IColumnService`（欄位）、`ILabelService`（標籤），皆 Scoped。
+- Service：`IBoardService`（看板）、`IBoardMemberService`（成員）、`IColumnService`（欄位）、`ILabelService`（標籤）、`IMilestoneService`（里程碑），皆 Scoped。
   會影響「最後一位 Owner」「Order 連續」「名稱不重複」的寫入，用 Service 內的 `static readonly object Gate` 互斥。
 - 共用輸入驗證放 `Infrastructure/InputRules`（去除前後空白後檢查長度，違反丟 `BusinessRuleException`）。
 - 長度上限（Service 常數）：看板名稱 50、看板說明 500、欄位名稱 30、標籤名稱 20（B11）；標籤顏色 `#RRGGBB`（存小寫）。
@@ -52,8 +52,8 @@
   - `POST /api/boards/{boardId}/columns`、`PUT|DELETE .../columns/{columnId}`（PUT 改名）、`PUT .../{columnId}/order`、`PUT .../{columnId}/wip-limit`
   - `GET|POST /api/boards/{boardId}/labels`、`PUT|DELETE .../labels/{labelId}`
 - 欄位規則：新欄位排在最後且 `IsDoneColumn=false`；完成欄不可刪、不可設 WipLimit（null 可）；WipLimit 須 ≥1 或 null；欄位內有任何卡片（含已封存）不可刪；刪除/移動後 Order 重新壓成連續（0 起算）。
-- 系統性改動卡片（移除成員清空指派、刪標籤）一律 `Version++` 與更新 `UpdatedAt`，讓 B10 能偵測衝突；清空指派先寫 `ActivityType.AssigneeChanged` 紀錄。
-- 刪除看板會連動刪除欄位、成員、標籤、卡片、留言、活動紀錄。
+- 系統性改動卡片（移除成員、刪標籤、刪里程碑）一律 `Version++` 與更新 `UpdatedAt`，讓 B10 能偵測衝突；改動指派先寫 `ActivityType.AssigneeChanged` 紀錄。
+- 刪除看板會連動刪除欄位、成員、標籤、里程碑、卡片、留言、活動紀錄。
 
 ## 卡片 API（階段 4）
 - Service：`ICardService`；DTO 在 `Dtos/CardDtos.cs`（`CardDto`、`CreateCardRequest`、`UpdateCardRequest`、`MoveCardRequest`）；長度上限：標題 100、描述 2000。
@@ -80,6 +80,16 @@
 - 卡片篩選：`GET /api/boards/{boardId}/cards` 查詢參數 `assigneeId`、`labelId`、`priority`（只接受名稱，不分大小寫）、`isOverdue`（true/false）、`keyword`（標題或描述包含，不分大小寫），以 AND 組合；省略或空白代表不篩選。只作用於未封存清單。參數型別用 `Dtos/CardFilter`。
 - 查詢參數 / 路由值型別不符的訊息在 `Program.cs` 以 `ModelBindingMessageProvider` 設為繁體中文。
 
+## 多人指派、排程與落後分析（階段 13）
+- 卡片的 `AssigneeId` 一律指「主要負責人」，其他人放 `CollaboratorIds`；判斷「是否指派給某人」用 `CardRules.IsAssignedTo`，循環檢查用 `CardRules.HasDependencyCycle`。
+- 建立看板用 `CreateBoardRequest`：全部驗證通過才寫入；欄位 / 標籤 / 里程碑的格式檢查共用各 Service 的 static 方法（`ColumnService.EnsureWipLimit`、`LabelService.Validate`、`MilestoneService.ValidName`）。
+- 落後分析（B13）只寫在 `IDelayReportService`（`DelayReportService`、`DelaysController`、`Dtos/DelayDtos.cs`）；前端不自行判斷延遲種類。
+- 路由：`GET /api/boards/member-candidates`、`GET|POST /api/boards/{boardId}/milestones`、`PUT|DELETE .../milestones/{milestoneId}`、`GET /api/delays?boardId=`。
+- 前端路由：`/boards/new`（`NewBoardPage`）、`/boards/:boardId/gantt`（`GanttPage`）、`/delays?boardId=`（`DelayReportPage`）。API 檔 `milestonesApi`、`delaysApi`，型別 `types/delay.ts`。
+- 多選欄位一律用 `components/MultiSelectField`（勾選框 + 可按「×」移除）；看板成員名稱用 `components/memberName`；卡片名稱 / 前置任務選項用 `hooks/useBoardCards`。
+- 其他共用：`MilestoneList`、`delayLabels.ts`（延遲種類、里程碑狀態的中文與顏色）、`GanttChart`、`ganttScale.ts`、`ganttStates.ts`。甘特圖不引入圖表套件。
+- 狀態不可只靠顏色表示，需併用文字或符號。
+
 ## 前端（taskboard.client/src）
 - 資料夾：api / auth / components / pages / hooks / types。
 - 套件：`react-router-dom` 7、`@mui/material` 9（+ `@emotion/react`、`@emotion/styled`）。主題在 `theme.ts`；樣式用 MUI 元件與 `sx`，不另寫全域 CSS。MUI 以路徑匯入（`@mui/material/Button`）。
@@ -103,7 +113,7 @@
 - `DevToolbar` 只在 `import.meta.env.DEV` 顯示。切換使用者或重置資料後頁面會重新掛載，頁面在掛載時抓資料即可。
 
 ### 看板畫面（階段 7）
-- 路由：`/`（看板清單 `BoardListPage`）、`/boards/:boardId`（`BoardPage`）、`/boards/:boardId/manage`（`BoardManagePage`，分頁：看板設定、成員、欄位、標籤）。`:boardId` 一律用 `hooks/useBoardId` 解析，不合法顯示 `NotFoundPage`。
+- 路由：`/`（看板清單 `BoardListPage`）、`/boards/:boardId`（`BoardPage`）、`/boards/:boardId/manage`（`BoardManagePage`，分頁：看板設定、成員、欄位、標籤、里程碑）。`:boardId` 一律用 `hooks/useBoardId` 解析，不合法顯示 `NotFoundPage`。
 - 畫面權限判斷集中在 `auth/boardPermissions.ts`（`canManageBoard`），元件不直接比對角色字串；只影響顯示，權限以後端為準。管理入口只給 Owner（Admin 的 `myRole` 為 owner）；直接輸入管理頁網址的其他角色只看到提示。
 - 抓資料用 `hooks/useResource(load)`（`data`、`error`、`loading`、`reload`；`load` 須為穩定參考；403 / 404 會丟棄舊資料）。寫入用 `hooks/useAction()`（`busy`、`error`、`run`、`clearError`）。
 - 寫入後一律呼叫 `reload` 重抓，不在前端自行拼湊結果。
@@ -145,7 +155,7 @@
 ### 總覽與行事曆
 - 後端：`IOverviewService`（`OverviewService`、`OverviewController`、`Dtos/OverviewDtos.cs`）；路由 `GET /api/dashboard`、`GET /api/calendar?from=&to=`（`yyyy-MM-dd`，含兩端，最多 62 天）。
 - 跨看板的可見範圍一律用 `IBoardAccess.Visible()`（B1）；逾期判斷一律用 `Services/CardRules`（B6）。
-- 前端路由 `/dashboard`（`DashboardPage`）、`/calendar`（`CalendarPage`，查詢參數 `?month=yyyy-MM`、`?mine=true`）；API 檔 `overviewApi`，型別 `types/overview.ts`。
+- 前端路由 `/dashboard`（`DashboardPage`）、`/calendar`（`CalendarPage`，查詢參數 `?month=yyyy-MM`、`?view=project`、`?boardId=`；預設為「我的工作」）；API 檔 `overviewApi`，型別 `types/overview.ts`。
 - 行事曆日期以 UTC 字串運算（`components/calendarMonth.ts`）；跨看板的卡片連結用 `components/cardLink.ts`。
 
 ### 視覺風格
