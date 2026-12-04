@@ -65,5 +65,17 @@
 - 活動紀錄：`Description` 格式為「{操作者顯示名稱} {動作}」，名稱類文字用『』包住。一般內容修改（標題、描述、優先級、標籤）寫 `ActivityType.CardUpdated`；指派與到期日變更各自另寫一筆；沒有實際變更（含原地移動）不寫。
 - 列舉型輸入需用 `Enum.IsDefined` 檢查（JSON 轉換器接受數字）。
 
+## 留言、活動紀錄與篩選（階段 5）
+- Service：`ICommentService`（留言）、`IActivityService`（活動紀錄寫入與查詢），皆 Scoped。DTO 在 `Dtos/CommentDtos.cs`、`Dtos/ActivityDtos.cs`；分頁回應共用 `Dtos/PagedResult<T>`（`items`、`page`、`pageSize`、`totalCount`、`totalPages`）。
+- 寫活動紀錄一律呼叫 `IActivityService.Record(card, type, action)`（目前使用者為操作者，自動加上顯示名稱）；成員移除是系統性紀錄，維持自行寫入。
+- 路由（皆需登入）：
+  - `GET|POST /api/boards/{boardId}/cards/{cardId}/comments`、`DELETE .../comments/{commentId}`
+  - `GET /api/boards/{boardId}/activities?page=`（每頁 20，`page` 從 1 起算，超出範圍回空清單）
+  - `GET /api/boards/{boardId}/cards/{cardId}/activities`（不分頁）
+- 排序：留言舊到新；活動紀錄新到舊（同時間以 Id 大者在前）。讀取皆 Viewer 以上，已封存卡片仍可讀。
+- 留言（B8）：內容上限 500；新增需 Editor 以上；刪除需 Editor 以上且為留言者本人或 Owner/Admin（降為 Viewer 的留言者不可刪）；已封存卡片不可新增也不可刪除留言。新增 / 刪除留言不改卡片 `Version`；刪除不寫活動紀錄。
+- 卡片篩選：`GET /api/boards/{boardId}/cards` 查詢參數 `assigneeId`、`labelId`、`priority`（只接受名稱，不分大小寫）、`isOverdue`（true/false）、`keyword`（標題或描述包含，不分大小寫），以 AND 組合；省略或空白代表不篩選。只作用於未封存清單。參數型別用 `Dtos/CardFilter`。
+- 查詢參數 / 路由值型別不符的訊息在 `Program.cs` 以 `ModelBindingMessageProvider` 設為繁體中文。
+
 ## 前端（taskboard.client/src）
 - 資料夾：api / auth / components / pages / hooks / types。
